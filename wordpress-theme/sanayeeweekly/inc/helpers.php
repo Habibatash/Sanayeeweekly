@@ -5,48 +5,132 @@ function sanayeeweekly_option($key, $default = '') {
     $options = get_option('sanayeeweekly_settings', array());
     return (is_array($options) && isset($options[$key]) && $options[$key] !== '') ? $options[$key] : $default;
 }
-function sanayeeweekly_t($text) { return (string) $text; }
+function sanayeeweekly_current_language() {
+    if (function_exists('pll_current_language')) {
+        $language = pll_current_language('slug');
+        if ($language) return sanitize_key($language);
+    }
+    $locale = strtolower((string) get_locale());
+    if (strpos($locale, 'fa') === 0 || strpos($locale, 'prs') === 0) return 'fa';
+    if (strpos($locale, 'ar') === 0) return 'ar';
+    if (strpos($locale, 'en') === 0) return 'en';
+    return 'ps';
+}
+function sanayeeweekly_t($text) {
+    $language = sanayeeweekly_current_language();
+    $dictionary = array(
+        'en' => array(
+            'کورپاڼه'=>'Home','خبرونه'=>'News','نورې برخې'=>'Sections','تحلیل او راپورونه'=>'Analysis & Reports','خپرونې'=>'Media',
+            'افغانستان'=>'Afghanistan','سیمه'=>'Region','نړۍ'=>'World','سیاست'=>'Politics','سوداګرۍ او اقتصاد'=>'Business & Economy','روغتیا'=>'Health','تبصرې او تحلیلونه'=>'Opinion & Analysis','راپورونه'=>'Reports','مقالات'=>'Articles','راډیويي خپرونې'=>'Radio','ویډیوګانې'=>'Videos','بیارغونه او پراختیا'=>'Reconstruction & Development','د اشغال دوه لسیزې'=>'Two Decades of Occupation','عکسونه'=>'Photos','اسلام او کلتور'=>'Islam & Culture','لوبې'=>'Sports','ټکنالوژي'=>'Technology','مستند فلمونه'=>'Documentaries','اوونیزه'=>'Weekly','سرمقاله'=>'Editorial','وروستي خبرونه'=>'Latest News','بېړني خبرونه'=>'Breaking News','نور وګورئ'=>'View all','تر اوسه خبر نه دی خپور شوی.'=>'No news has been published yet.','د اوونیزې PDF ولولئ / ښکته کړئ'=>'Read / Download Weekly PDF','د اوونیزې PDF نسخه'=>'Weekly PDF edition','PDF ولولئ'=>'Read PDF','PDF ډاونلوډ کړئ'=>'Download PDF','لیکوال: '=>'By: ','کتنې: '=>'Views: ','اړوند خبرونه'=>'Related News','Facebook کې شریکول'=>'Share on Facebook','په X کې شریکول'=>'Share on X','لینک کاپي کړئ'=>'Copy link','کاپي شو'=>'Copied','مخکینی'=>'Previous','راتلونکی'=>'Next','د ورځې او شپې بڼه'=>'Light / Dark mode','مینو پرانیستل'=>'Open menu','مینو بندول'=>'Close menu','لټون'=>'Search','ټول حقوق خوندي دي.'=>'All rights reserved.','د خبرونو او باوري معلوماتو خپلواکه سرچینه'=>'An independent source of news and reliable information','مهم خبر'=>'Featured story','فرعي مینو پرانیستل'=>'Open submenu','اصلي مینو'=>'Main menu','ژبه وټاکئ'=>'Choose language','د ژبو د فعالولو لپاره Polylang نصب کړئ.'=>'Install Polylang to enable languages.'
+        ),
+        'fa' => array(
+            'کورپاڼه'=>'صفحهٔ اصلی','خبرونه'=>'خبرها','نورې برخې'=>'بخش‌ها','تحلیل او راپورونه'=>'تحلیل و گزارش‌ها','خپرونې'=>'رسانه',
+            'افغانستان'=>'افغانستان','سیمه'=>'منطقه','نړۍ'=>'جهان','سیاست'=>'سیاست','سوداګرۍ او اقتصاد'=>'تجارت و اقتصاد','روغتیا'=>'سلامت','تبصرې او تحلیلونه'=>'دیدگاه و تحلیل','راپورونه'=>'گزارش‌ها','مقالات'=>'مقاله‌ها','راډیويي خپرونې'=>'برنامه‌های رادیویی','ویډیوګانې'=>'ویدیوها','بیارغونه او پراختیا'=>'بازسازی و توسعه','د اشغال دوه لسیزې'=>'دو دهه اشغال','عکسونه'=>'عکس‌ها','اسلام او کلتور'=>'اسلام و فرهنگ','لوبې'=>'ورزش','ټکنالوژي'=>'فناوری','مستند فلمونه'=>'مستندها','اوونیزه'=>'هفته‌نامه','سرمقاله'=>'سرمقاله','وروستي خبرونه'=>'آخرین خبرها','بېړني خبرونه'=>'خبرهای فوری','نور وګورئ'=>'مشاهده همه','تر اوسه خبر نه دی خپور شوی.'=>'هنوز خبری منتشر نشده است.','د اوونیزې PDF ولولئ / ښکته کړئ'=>'مطالعه / دریافت PDF هفته‌نامه','د اوونیزې PDF نسخه'=>'نسخه PDF هفته‌نامه','PDF ولولئ'=>'مطالعه PDF','PDF ډاونلوډ کړئ'=>'دانلود PDF','لیکوال: '=>'نویسنده: ','کتنې: '=>'بازدید: ','اړوند خبرونه'=>'خبرهای مرتبط','Facebook کې شریکول'=>'اشتراک در فیسبوک','په X کې شریکول'=>'اشتراک در ایکس','لینک کاپي کړئ'=>'کپی پیوند','کاپي شو'=>'کپی شد','مخکینی'=>'قبلی','راتلونکی'=>'بعدی','د ورځې او شپې بڼه'=>'حالت روشن / تاریک','مینو پرانیستل'=>'باز کردن فهرست','مینو بندول'=>'بستن فهرست','لټون'=>'جستجو','ټول حقوق خوندي دي.'=>'تمام حقوق محفوظ است.','د خبرونو او باوري معلوماتو خپلواکه سرچینه'=>'منبع مستقل خبرها و اطلاعات معتبر','مهم خبر'=>'خبر برجسته','فرعي مینو پرانیستل'=>'باز کردن زیرمنو','اصلي مینو'=>'فهرست اصلی','ژبه وټاکئ'=>'انتخاب زبان','د ژبو د فعالولو لپاره Polylang نصب کړئ.'=>'برای فعال‌سازی زبان‌ها Polylang را نصب کنید.'
+        ),
+        'ar' => array(
+            'کورپاڼه'=>'الرئيسية','خبرونه'=>'الأخبار','نورې برخې'=>'الأقسام','تحلیل او راپورونه'=>'التحليل والتقارير','خپرونې'=>'الإعلام',
+            'افغانستان'=>'أفغانستان','سیمه'=>'المنطقة','نړۍ'=>'العالم','سیاست'=>'السياسة','سوداګرۍ او اقتصاد'=>'التجارة والاقتصاد','روغتیا'=>'الصحة','تبصرې او تحلیلونه'=>'الرأي والتحليل','راپورونه'=>'التقارير','مقالات'=>'المقالات','راډیويي خپرونې'=>'البرامج الإذاعية','ویډیوګانې'=>'الفيديوهات','بیارغونه او پراختیا'=>'الإعمار والتنمية','د اشغال دوه لسیزې'=>'عقدان من الاحتلال','عکسونه'=>'الصور','اسلام او کلتور'=>'الإسلام والثقافة','لوبې'=>'الرياضة','ټکنالوژي'=>'التكنولوجيا','مستند فلمونه'=>'الأفلام الوثائقية','اوونیزه'=>'الأسبوعية','سرمقاله'=>'افتتاحية','وروستي خبرونه'=>'آخر الأخبار','بېړني خبرونه'=>'أخبار عاجلة','نور وګورئ'=>'عرض الكل','تر اوسه خبر نه دی خپور شوی.'=>'لم يتم نشر أي أخبار بعد.','د اوونیزې PDF ولولئ / ښکته کړئ'=>'قراءة / تحميل PDF الأسبوعية','د اوونیزې PDF نسخه'=>'نسخة PDF الأسبوعية','PDF ولولئ'=>'قراءة PDF','PDF ډاونلوډ کړئ'=>'تحميل PDF','لیکوال: '=>'الكاتب: ','کتنې: '=>'المشاهدات: ','اړوند خبرونه'=>'أخبار ذات صلة','Facebook کې شریکول'=>'مشاركة على فيسبوك','په X کې شریکول'=>'مشاركة على X','لینک کاپي کړئ'=>'نسخ الرابط','کاپي شو'=>'تم النسخ','مخکینی'=>'السابق','راتلونکی'=>'التالي','د ورځې او شپې بڼه'=>'الوضع الفاتح / الداكن','مینو پرانیستل'=>'فتح القائمة','مینو بندول'=>'إغلاق القائمة','لټون'=>'بحث','ټول حقوق خوندي دي.'=>'جميع الحقوق محفوظة.','د خبرونو او باوري معلوماتو خپلواکه سرچینه'=>'مصدر مستقل للأخبار والمعلومات الموثوقة','مهم خبر'=>'خبر مميز','فرعي مینو پرانیستل'=>'فتح القائمة الفرعية','اصلي مینو'=>'القائمة الرئيسية','ژبه وټاکئ'=>'اختر اللغة','د ژبو د فعالولو لپاره Polylang نصب کړئ.'=>'ثبّت Polylang لتفعيل اللغات.'
+        )
+    );
+    return isset($dictionary[$language][$text]) ? $dictionary[$language][$text] : (string) $text;
+}
 function sanayeeweekly_category_term_id($slug) {
     $term = get_term_by('slug', sanitize_title($slug), 'category');
     return ($term && !is_wp_error($term)) ? (int) $term->term_id : 0;
 }
 function sanayeeweekly_category_url($slug) {
     $id = sanayeeweekly_category_term_id($slug);
+    if ($id && function_exists('pll_get_term')) {
+        $translated = pll_get_term($id, sanayeeweekly_current_language());
+        if ($translated) $id = (int) $translated;
+    }
     return $id ? get_category_link($id) : home_url('/');
 }
 function sanayeeweekly_category_name($slug) {
     $id = sanayeeweekly_category_term_id($slug);
     if (!$id) return '';
+    if (function_exists('pll_get_term')) {
+        $translated = pll_get_term($id, sanayeeweekly_current_language());
+        if ($translated) $id = (int) $translated;
+    }
     $term = get_term($id, 'category');
-    return ($term && !is_wp_error($term)) ? $term->name : '';
+    return ($term && !is_wp_error($term)) ? sanayeeweekly_t($term->name) : '';
 }
 function sanayeeweekly_post_category($post_id = null) {
     $cats = get_the_category($post_id);
     if (!$cats) return '';
-    return '<a href="' . esc_url(get_category_link($cats[0]->term_id)) . '">' . esc_html($cats[0]->name) . '</a>';
+    $term = $cats[0];
+    if (function_exists('pll_get_term')) {
+        $translated = pll_get_term($term->term_id, sanayeeweekly_current_language());
+        if ($translated) $term = get_term($translated, 'category');
+    }
+    return '<a href="' . esc_url(get_category_link($term->term_id)) . '">' . esc_html(sanayeeweekly_t($term->name)) . '</a>';
 }
-function sanayeeweekly_fallback_menu() {
-    $slugs = array('afghanistan','region','world','politics','economy','analysis','reports','weekly','video');
-    echo '<ul class="menu"><li><a href="' . esc_url(home_url('/')) . '">کورپاڼه</a></li>';
-    foreach ($slugs as $slug) {
-        $name = sanayeeweekly_category_name($slug);
-        if ($name) echo '<li><a href="' . esc_url(sanayeeweekly_category_url($slug)) . '">' . esc_html($name) . '</a></li>';
+function sanayeeweekly_render_menu_term($term) {
+    if (!$term || is_wp_error($term)) return;
+    $children = get_terms(array('taxonomy'=>'category','parent'=>(int)$term->term_id,'hide_empty'=>false,'orderby'=>'name','order'=>'ASC'));
+    if (is_wp_error($children)) $children = array();
+    $has_children = !empty($children);
+    echo '<li class="menu-item' . ($has_children ? ' menu-item-has-children' : '') . '">';
+    echo '<a href="' . esc_url(get_category_link($term->term_id)) . '">' . esc_html(sanayeeweekly_t($term->name)) . '</a>';
+    if ($has_children) {
+        echo '<button class="submenu-toggle" type="button" aria-expanded="false" aria-label="' . esc_attr(sanayeeweekly_t('فرعي مینو پرانیستل')) . '"><span aria-hidden="true">⌄</span></button><ul class="sub-menu">';
+        foreach ($children as $child) sanayeeweekly_render_menu_term($child);
+        echo '</ul>';
+    }
+    echo '</li>';
+}
+function sanayeeweekly_render_primary_menu() {
+    $language = sanayeeweekly_current_language();
+    $groups = array(
+        'news'=>array('ps'=>'خبرونه','fa'=>'خبرها','en'=>'News','ar'=>'الأخبار'),
+        'sections'=>array('ps'=>'نورې برخې','fa'=>'بخش‌ها','en'=>'Sections','ar'=>'أقسام أخرى'),
+        'analysis-hub'=>array('ps'=>'تحلیل او راپورونه','fa'=>'تحلیل و گزارش‌ها','en'=>'Analysis & Reports','ar'=>'التحليل والتقارير'),
+        'publications'=>array('ps'=>'خپرونې','fa'=>'رسانه','en'=>'Media','ar'=>'الإعلام')
+    );
+    echo '<ul class="menu"><li class="menu-item home-menu-item"><a href="' . esc_url(home_url('/')) . '">' . esc_html(sanayeeweekly_t('کورپاڼه')) . '</a></li>';
+    foreach ($groups as $slug=>$labels) {
+        $id = sanayeeweekly_category_term_id($slug);
+        if (!$id) continue;
+        $term = get_term($id, 'category');
+        if (function_exists('pll_get_term')) {
+            $translated = pll_get_term($id, $language);
+            if ($translated) $term = get_term($translated, 'category');
+        }
+        if (!$term || is_wp_error($term)) continue;
+        $children = get_terms(array('taxonomy'=>'category','parent'=>(int)$term->term_id,'hide_empty'=>false,'orderby'=>'name','order'=>'ASC'));
+        if (is_wp_error($children)) $children = array();
+        echo '<li class="menu-item menu-item-has-children menu-group"><a href="' . esc_url(get_category_link($term->term_id)) . '">' . esc_html(isset($labels[$language]) ? $labels[$language] : $labels['ps']) . '</a><button class="submenu-toggle" type="button" aria-expanded="false" aria-label="' . esc_attr(sanayeeweekly_t('فرعي مینو پرانیستل')) . '"><span aria-hidden="true">⌄</span></button>';
+        if ($children) { echo '<ul class="sub-menu">'; foreach ($children as $child) sanayeeweekly_render_menu_term($child); echo '</ul>'; }
+        echo '</li>';
     }
     echo '</ul>';
+}
+function sanayeeweekly_language_switcher() {
+    echo '<div class="language-switcher" aria-label="' . esc_attr(sanayeeweekly_t('ژبه وټاکئ')) . '">';
+    if (function_exists('pll_the_languages')) {
+        $html = pll_the_languages(array('show_flags'=>0,'show_names'=>1,'hide_if_empty'=>0,'force_home'=>1,'echo'=>0));
+        if ($html) echo $html;
+    } elseif (shortcode_exists('gtranslate') && sanayeeweekly_option('auto_translate','1') !== '0') {
+        echo do_shortcode('[gtranslate]');
+    } else {
+        echo '<span class="language-note">' . esc_html(sanayeeweekly_t('د ژبو د فعالولو لپاره Polylang نصب کړئ.')) . '</span>';
+    }
+    echo '</div>';
 }
 function sanayeeweekly_youtube_id($url) {
     return preg_match('~(?:youtube\.com/(?:watch\?.*?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})~', (string) $url, $m) ? $m[1] : '';
 }
 function sanayeeweekly_thumb_html($post_id, $size = 'large', $eager = false) {
-    if (has_post_thumbnail($post_id)) return get_the_post_thumbnail($post_id, $size, array('loading' => $eager ? 'eager' : 'lazy'));
-    return '';
+    if (has_post_thumbnail($post_id)) return get_the_post_thumbnail($post_id, $size, array('loading'=>$eager?'eager':'lazy'));
+    return '<span class="thumb-placeholder" aria-hidden="true"><span>Sanayeeweekly</span></span>';
 }
 function sanayeeweekly_video_html($url) {
     $id = sanayeeweekly_youtube_id($url);
-    if ($id) return '<div class="video-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/' . esc_attr($id) . '" allowfullscreen title="ویډیو"></iframe></div>';
+    if ($id) return '<div class="video-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/' . esc_attr($id) . '" allowfullscreen title="' . esc_attr(sanayeeweekly_t('ویډیو')) . '"></iframe></div>';
     $safe = esc_url($url);
     if ($safe && preg_match('~\.(mp4|webm)(\?.*)?$~i', $safe)) return '<video class="video-file" controls preload="metadata" src="' . $safe . '"></video>';
-    return $safe ? '<p><a href="' . $safe . '" target="_blank" rel="noopener">ویډیو وګورئ</a></p>' : '';
+    return $safe ? '<p><a href="' . $safe . '" target="_blank" rel="noopener">' . esc_html(sanayeeweekly_t('ویډیو وګورئ')) . '</a></p>' : '';
 }
 function sanayeeweekly_author_name($post_id) {
     $name = get_the_author_meta('display_name', (int) get_post_field('post_author', $post_id));
@@ -55,41 +139,42 @@ function sanayeeweekly_author_name($post_id) {
 function sanayeeweekly_time_ago($post_id = null) {
     $stamp = get_post_time('U', true, $post_id);
     $diff = max(0, time() - (int) $stamp);
-    if ($diff < 3600) return max(1, (int) floor($diff / 60)) . ' دقیقې مخکې';
-    if ($diff < 86400) return (int) floor($diff / 3600) . ' ساعته مخکې';
-    if ($diff < 604800) return (int) floor($diff / 86400) . ' ورځې مخکې';
+    if ($diff < 3600) return max(1, (int) floor($diff / 60)) . ' ' . sanayeeweekly_t('دقیقې مخکې');
+    if ($diff < 86400) return (int) floor($diff / 3600) . ' ' . sanayeeweekly_t('ساعته مخکې');
+    if ($diff < 604800) return (int) floor($diff / 86400) . ' ' . sanayeeweekly_t('ورځې مخکې');
     return get_the_date('j F Y', $post_id);
 }
 function sanayeeweekly_render_card($post_id, $class = '', $show_cat = true) {
     $pdf_id = absint(get_post_meta($post_id, '_sanayeeweekly_weekly_pdf_id', true));
     $pdf = $pdf_id ? wp_get_attachment_url($pdf_id) : '';
     echo '<article class="card ' . esc_attr($class) . '">';
-    echo '<a class="thumb" href="' . esc_url(get_permalink($post_id)) . '">' . sanayeeweekly_thumb_html($post_id) . '</a>';
+    echo '<a class="thumb" href="' . esc_url(get_permalink($post_id)) . '">' . sanayeeweekly_thumb_html($post_id, 'sanayeeweekly-card') . '</a>';
     if ($show_cat) echo '<div class="cat">' . sanayeeweekly_post_category($post_id) . '</div>';
     echo '<h3><a href="' . esc_url(get_permalink($post_id)) . '">' . esc_html(get_the_title($post_id)) . '</a></h3>';
     echo '<small>' . esc_html(sanayeeweekly_author_name($post_id)) . ' · ' . esc_html(sanayeeweekly_time_ago($post_id)) . '</small>';
-    if ($pdf) echo '<p><a class="pdf-link" target="_blank" rel="noopener" href="' . esc_url($pdf) . '">📄 د اوونیزې PDF ولولئ / ښکته کړئ</a></p>';
+    if ($pdf) echo '<p><a class="pdf-link" target="_blank" rel="noopener" href="' . esc_url($pdf) . '">📄 ' . esc_html(sanayeeweekly_t('د اوونیزې PDF ولولئ / ښکته کړئ')) . '</a></p>';
     echo '</article>';
 }
 function sanayeeweekly_render_row($post_id) { sanayeeweekly_render_card($post_id, 'row-card', true); }
 function sanayeeweekly_home_section($title, $slug, $count = 4, $layout = 'g3') {
     $id = sanayeeweekly_category_term_id($slug);
     if (!$id) return;
-    $q = new WP_Query(array('post_type'=>'post','post_status'=>'publish','posts_per_page'=>absint($count),'cat'=>$id,'ignore_sticky_posts'=>true));
+    if (function_exists('pll_get_term')) { $translated = pll_get_term($id, sanayeeweekly_current_language()); if ($translated) $id = (int)$translated; }
+    $q = new WP_Query(array('post_type'=>'post','post_status'=>'publish','posts_per_page'=>absint($count),'cat'=>$id,'ignore_sticky_posts'=>true,'no_found_rows'=>true));
     if (!$q->have_posts()) { wp_reset_postdata(); return; }
-    echo '<section class="section"><div class="section-title"><h2>' . esc_html($title) . '</h2><a href="' . esc_url(sanayeeweekly_category_url($slug)) . '">نور وګورئ ←</a></div><div class="grid">';
+    echo '<section class="section"><div class="section-title"><h2>' . esc_html(sanayeeweekly_t($title)) . '</h2><a href="' . esc_url(sanayeeweekly_category_url($slug)) . '">' . esc_html(sanayeeweekly_t('نور وګورئ')) . ' <span aria-hidden="true">←</span></a></div><div class="grid">';
     while ($q->have_posts()) { $q->the_post(); sanayeeweekly_render_card(get_the_ID()); }
     echo '</div></section>';
     wp_reset_postdata();
 }
 function sanayeeweekly_render_ticker() {
-    $q = new WP_Query(array('post_type'=>'post','post_status'=>'publish','posts_per_page'=>8,'meta_key'=>'_sanayeeweekly_breaking','meta_value'=>'1'));
-    $label = 'بېړني خبرونه';
-    if (!$q->have_posts()) { wp_reset_postdata(); $q = new WP_Query(array('post_type'=>'post','post_status'=>'publish','posts_per_page'=>8)); $label = 'وروستي خبرونه'; }
+    $q = new WP_Query(array('post_type'=>'post','post_status'=>'publish','posts_per_page'=>8,'meta_key'=>'_sanayeeweekly_breaking','meta_value'=>'1','no_found_rows'=>true));
+    $label = sanayeeweekly_t('بېړني خبرونه');
+    if (!$q->have_posts()) { wp_reset_postdata(); $q = new WP_Query(array('post_type'=>'post','post_status'=>'publish','posts_per_page'=>8,'no_found_rows'=>true)); $label = sanayeeweekly_t('وروستي خبرونه'); }
     if (!$q->have_posts()) { wp_reset_postdata(); return; }
-    echo '<div class="ticker"><strong>' . esc_html($label) . '</strong><div class="ticker-track">';
+    echo '<div class="ticker"><div class="wrap ticker-inner"><strong>' . esc_html($label) . '</strong><div class="ticker-track">';
     while ($q->have_posts()) { $q->the_post(); echo '<a href="' . esc_url(get_permalink()) . '">' . esc_html(get_the_title()) . '</a>'; }
-    echo '</div></div>'; wp_reset_postdata();
+    echo '</div></div></div>'; wp_reset_postdata();
 }
 function sanayeeweekly_social_links() {
     $keys = array('facebook_url'=>'Facebook','x_url'=>'X','youtube_url'=>'YouTube','telegram_url'=>'Telegram','instagram_url'=>'Instagram');
@@ -98,7 +183,4 @@ function sanayeeweekly_social_links() {
     return $out;
 }
 function sanayeeweekly_hijri_date() { return wp_date('j F Y'); }
-function sanayeeweekly_language_switcher() {
-    if (shortcode_exists('gtranslate') && sanayeeweekly_option('auto_translate','1') !== '0') echo do_shortcode('[gtranslate]');
-}
 function sanayeeweekly_news_tabs() { sanayeeweekly_home_section('ډېر لوستل شوي خبرونه', 'weekly', 4); }
