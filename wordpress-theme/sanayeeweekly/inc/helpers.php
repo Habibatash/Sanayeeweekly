@@ -6,15 +6,22 @@ function sanayeeweekly_option($key, $default = '') {
     return (is_array($options) && isset($options[$key]) && $options[$key] !== '') ? $options[$key] : $default;
 }
 function sanayeeweekly_current_language() {
+    $slug = '';
     if (function_exists('pll_current_language')) {
-        $language = pll_current_language('slug');
-        if ($language) return sanitize_key($language);
+        $slug = sanitize_key((string) pll_current_language('slug'));
     }
-    $locale = strtolower((string) get_locale());
-    if (strpos($locale, 'fa') === 0 || strpos($locale, 'prs') === 0) return 'fa';
-    if (strpos($locale, 'ar') === 0) return 'ar';
-    if (strpos($locale, 'en') === 0) return 'en';
-    return 'ps';
+    if ($slug === '') {
+        $locale = strtolower((string) get_locale());
+        if (strpos($locale, 'fa') === 0 || strpos($locale, 'prs') === 0) $slug = 'fa';
+        elseif (strpos($locale, 'ar') === 0) $slug = 'ar';
+        elseif (strpos($locale, 'en') === 0) $slug = 'en';
+        else $slug = 'ps';
+    }
+    if (in_array($slug, array('fa','prs','dr','dar'), true)) return 'fa';
+    if (in_array($slug, array('ps','pus','pbu'), true)) return 'ps';
+    if ($slug === 'ar') return 'ar';
+    if ($slug === 'en') return 'en';
+    return $slug;
 }
 function sanayeeweekly_t($text) {
     $language = sanayeeweekly_current_language();
@@ -107,16 +114,64 @@ function sanayeeweekly_render_primary_menu() {
     echo '</ul>';
 }
 function sanayeeweekly_language_switcher() {
-    echo '<div class="language-switcher" aria-label="' . esc_attr(sanayeeweekly_t('ژبه وټاکئ')) . '">';
-    if (function_exists('pll_the_languages')) {
-        $html = pll_the_languages(array('show_flags'=>0,'show_names'=>1,'hide_if_empty'=>0,'force_home'=>1,'echo'=>0));
-        if ($html) echo $html;
-    } elseif (shortcode_exists('gtranslate') && sanayeeweekly_option('auto_translate','1') !== '0') {
-        echo do_shortcode('[gtranslate]');
-    } else {
-        echo '<span class="language-note">' . esc_html(sanayeeweekly_t('د ژبو د فعالولو لپاره Polylang نصب کړئ.')) . '</span>';
+    if (!function_exists('pll_the_languages')) {
+        if (current_user_can('manage_options')) {
+            echo '<span class="language-setup-note">' . esc_html(sanayeeweekly_t('د ژبو بدلون لپاره Polylang فعال کړئ.')) . '</span>';
+        }
+        return;
     }
-    echo '</div>';
+
+    $languages = pll_the_languages(array(
+        'raw' => 1,
+        'hide_if_empty' => 0,
+        'hide_if_no_translation' => 0,
+        'force_home' => 1
+    ));
+    if (!is_array($languages) || empty($languages)) return;
+
+    $labels = array(
+        'ps'=>array('name'=>'پښتو','code'=>'PS','dir'=>'rtl'),
+        'pus'=>array('name'=>'پښتو','code'=>'PS','dir'=>'rtl'),
+        'pbu'=>array('name'=>'پښتو','code'=>'PS','dir'=>'rtl'),
+        'fa'=>array('name'=>'دری','code'=>'دری','dir'=>'rtl'),
+        'prs'=>array('name'=>'دری','code'=>'دری','dir'=>'rtl'),
+        'dr'=>array('name'=>'دری','code'=>'دری','dir'=>'rtl'),
+        'dar'=>array('name'=>'دری','code'=>'دری','dir'=>'rtl'),
+        'en'=>array('name'=>'English','code'=>'EN','dir'=>'ltr'),
+        'ar'=>array('name'=>'العربية','code'=>'AR','dir'=>'rtl')
+    );
+    $current = sanayeeweekly_current_language();
+    $current_label = isset($labels[$current]) ? $labels[$current]['name'] : 'ژبه';
+    foreach ($languages as $language) {
+        if (!is_array($language)) continue;
+        $slug = isset($language['slug']) ? sanitize_key($language['slug']) : '';
+        $normalized = in_array($slug, array('fa','prs','dr','dar'), true) ? 'fa' : (in_array($slug, array('ps','pus','pbu'), true) ? 'ps' : $slug);
+        if (!empty($language['is_current']) || !empty($language['current_lang'])) {
+            if (isset($labels[$normalized])) $current_label = $labels[$normalized]['name'];
+        }
+    }
+
+    echo '<details class="language-dropdown" data-language-dropdown>';
+    echo '<summary class="language-trigger" aria-label="' . esc_attr(sanayeeweekly_t('ژبه وټاکئ')) . '">';
+    echo '<span class="language-symbol" aria-hidden="true">文A</span>';
+    echo '<span class="language-current">' . esc_html($current_label) . '</span>';
+    echo '<svg class="language-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 5.75 4.5 4.5 4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    echo '</summary><ul class="language-options">';
+
+    foreach ($languages as $language) {
+        if (!is_array($language) || empty($language['url']) || empty($language['slug'])) continue;
+        $slug = sanitize_key($language['slug']);
+        $normalized = in_array($slug, array('fa','prs','dr','dar'), true) ? 'fa' : (in_array($slug, array('ps','pus','pbu'), true) ? 'ps' : $slug);
+        $label = isset($labels[$slug]) ? $labels[$slug]['name'] : (isset($language['name']) ? (string) $language['name'] : strtoupper($slug));
+        $code = isset($labels[$slug]) ? $labels[$slug]['code'] : strtoupper($slug);
+        $dir = isset($labels[$slug]) ? $labels[$slug]['dir'] : 'ltr';
+        $is_current = !empty($language['is_current']) || !empty($language['current_lang']) || $normalized === $current;
+        echo '<li><a href="' . esc_url($language['url']) . '" lang="' . esc_attr($slug) . '" dir="' . esc_attr($dir) . '"' . ($is_current ? ' class="is-current" aria-current="page"' : '') . '>';
+        echo '<span class="language-code">' . esc_html($code) . '</span><span class="language-name">' . esc_html($label) . '</span>';
+        if ($is_current) echo '<span class="language-check" aria-hidden="true">✓</span>';
+        echo '</a></li>';
+    }
+    echo '</ul></details>';
 }
 function sanayeeweekly_youtube_id($url) {
     return preg_match('~(?:youtube\.com/(?:watch\?.*?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})~', (string) $url, $m) ? $m[1] : '';

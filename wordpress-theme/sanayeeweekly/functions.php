@@ -4,7 +4,7 @@
  * @package Sanayeeweekly
  */
 if (!defined('ABSPATH')) { exit; }
-define('SANAYEEWEEKLY_VERSION', '2.4.0');
+define('SANAYEEWEEKLY_VERSION', '2.6.0');
 require_once get_template_directory() . '/inc/helpers.php';
 require_once get_template_directory() . '/inc/admin.php';
 require_once get_template_directory() . '/inc/pwa.php';
@@ -77,3 +77,10 @@ function sanayeeweekly_maybe_seed_categories() {
     if(get_option('sanayeeweekly_cats_seeded')!=='3'&&current_user_can('manage_categories')){sanayeeweekly_seed_categories();update_option('sanayeeweekly_cats_seeded','3',false);}
 }
 add_action('admin_init','sanayeeweekly_maybe_seed_categories');
+
+
+/** Keep the WordPress toolbar off the public front-end, without changing wp-admin. */
+function sanayeeweekly_hide_frontend_admin_bar($show) {
+    return is_admin() ? $show : false;
+}
+add_filter('show_admin_bar', 'sanayeeweekly_hide_frontend_admin_bar', 99);
