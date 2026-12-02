@@ -1,0 +1,10 @@
+wp-config.php
+.env
+*.sql
+*.log
+.DS_Store
+Thumbs.db
+.gradle/
+**/build/
+local.properties
+.idea/

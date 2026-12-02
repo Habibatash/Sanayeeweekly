@@ -1,27 +1,26 @@
-# Sanayeeweekly — جلا وېب‌پاڼه او Android/iPhone تجربه
+# Sanayeeweekly — جلا وېب‌پاڼه او موبایل اپ
 
-دا Repository یوازې د Sanayeeweekly خپل کوډ لري؛ له Afghan Voice سره هېڅ اړیکه نه لري. په دې کې د WordPress ځانګړی قالب، د Android عامه لوستونکو اپ، PWA او GitHub Actions شامل دي. د WordPress اصلي فایلونه به د نوي سایټ په جلا کوربه‌توب کې د Softaculous له لارې نصب شي؛ د WordPress اصلي core دلته د GitHub د غیرضروري لویوالي د مخنیوي لپاره نه دی ساتل شوی.
+دا پروژه د Sanayeeweekly لپاره ده. د Afghan Voice پخوانی وېب‌سایټ، ډیټابېس، اپلوډونه او ډومېن نه بدلوي.
 
-## د پروژې جوړښت
-- `wordpress-theme/sanayeeweekly/` — د نوي سایټ ځانګړی WordPress قالب.
-- `release-files/sanayeeweekly-theme.zip` — د WordPress لپاره د نصب تیار قالب.
-- `android-app/` — د عامو لوستونکو Android اپ.
-- `.github/workflows/build-android.yml` — د Android APK اتومات جوړول.
-- `sanayeeweekly-logo-original.jpg` — اصلي لوګو.
+## جوړښت
+- `wordpress-theme/sanayeeweekly/` — ځانګړی WordPress قالب.
+- `.github/workflows/build-android.yml` — د WordPress قالب ZIP او Android APK جوړوي.
+- `android-app/` — د عامو لوستونکو لپاره Android WebView اپ.
+- PWA manifest او service worker — د iPhone لپاره د Safari له لارې Add to Home Screen.
 
-## د وېب‌پاڼې نصب
-1. د Sanayeeweekly لپاره جلا WordPress نصب او نوی database جوړ کړه.
-2. HTTPS فعال کړه.
-3. WordPress Dashboard > Appearance > Themes > Add New > Upload Theme ته لاړ شه.
-4. قالب پورته او Activate کړه.
-5. Settings > Permalinks کې Post name وټاکه.
-6. د «خبر خپور کړئ» فورمه وکاروه؛ د «اوونیزه» کټګورۍ لپاره PDF هم پورته کېدای شي.
+## د WordPress نصب
+1. په `https://sanayeeweekly.wuaze.com` کې جلا WordPress نصب کړئ او نوی database ورته جوړ کړئ.
+2. HTTPS فعال کړئ.
+3. GitHub Actions د `Sanayeeweekly-WordPress-Theme` په نوم ZIP جوړوي.
+4. د WordPress Dashboard > Appearance > Themes > Add New > Upload Theme له لارې یې نصب او Activate کړئ.
+5. د خبرونو خپرولو لپاره د Dashboard «خبر خپور کړئ» وکاروئ.
+6. د PDF د پورته کولو لپاره د «اوونیزه» کټګوري انتخاب او PDF فایل ورزیات کړئ. یوازې حقیقي PDF او تر ۱۰ MB پورې فایل منل کېږي.
 
 ## Android
-په GitHub Actions کې `Build Sanayeeweekly Android App` workflow اجرا کړه او د وېب‌پاڼې HTTPS پته ورکړه. د بریالي build وروسته `Sanayeeweekly-Android-APK` artifact ښکته کړه.
+د GitHub Actions د `Build Android APK` job له بریالي کېدو وروسته `Sanayeeweekly-Android-APK` artifact ښکته کړئ. APK د عامو لوستونکو لپاره دی.
 
 ## iPhone
-د Safari له لارې وېب‌پاڼه پرانیزه > Share > Add to Home Screen. دا PWA ده، نه اصلي App Store IPA. د IPA لپاره Apple Developer حساب او Mac/Xcode ته اړتیا ده.
+Safari کې وېب‌پاڼه خلاصه کړئ > Share > Add to Home Screen. دا PWA ده، د App Store اصلي IPA نه دی. د اصلي iOS اپ لپاره Apple Developer حساب او Mac/Xcode ته اړتیا ده.
 
-## د افغان غږ خوندي ساتل
-د افغان غږ ډیټابېس، `wp-config.php`، uploads، فایلونه، قالب او ډومېن مه بدلوئ. Sanayeeweekly باید د جلا WordPress نصب، database او login له لارې وچلېږي.
+## امنیت او د افغان غږ ساتنه
+د افغان غږ ډیټابېس، wp-config.php، uploads، قالب او ډومېن مه بدلوئ. د Sanayeeweekly لپاره نوی WordPress نصب، نوی database او جلا اداري حساب وکاروئ. د WordPress بشپړ core فایلونه په دې Repository کې نه ساتل کېږي؛ کوربه‌توب کې یې د Softaculous له لارې نصب کړئ.

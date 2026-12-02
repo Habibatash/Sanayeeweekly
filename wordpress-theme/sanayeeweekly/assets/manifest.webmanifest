@@ -1,0 +1,15 @@
+{
+  "name": "Sanayeeweekly",
+  "short_name": "Sanayeeweekly",
+  "description": "د Sanayeeweekly خپلواکه خبري وېب‌پاڼه",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#123e33",
+  "lang": "ps",
+  "dir": "rtl",
+  "icons": [
+    {"src": "/wp-content/themes/sanayeeweekly/assets/icons/sanayeeweekly.jpg", "sizes": "128x128", "type": "image/jpeg", "purpose": "any"}
+  ]
+}
