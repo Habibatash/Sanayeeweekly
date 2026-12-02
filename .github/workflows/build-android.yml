@@ -1,27 +1,39 @@
-name: Build Sanayeeweekly Website Theme and Android App
+name: Build Sanayeeweekly Theme and Android App
 
 on:
   push:
     branches: [main]
+    paths:
+      - 'wordpress-theme/**'
+      - 'android-app/**'
+      - '.github/workflows/build-android.yml'
   workflow_dispatch:
     inputs:
       site_url:
-        description: "HTTPS address of the separate Sanayeeweekly site"
+        description: 'HTTPS address of the independent Sanayeeweekly website'
         required: false
-        default: "https://sanayeeweekly.wuaze.com"
+        default: 'https://sanayeeweekly.wuaze.com'
         type: string
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   wordpress-theme:
-    name: Package WordPress Theme
+    name: Check and package WordPress theme
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-      - name: Create installable theme ZIP
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: none
+      - name: Check PHP syntax
+        run: find wordpress-theme/sanayeeweekly -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Package WordPress theme
         run: |
           mkdir -p release-files
           cd wordpress-theme
@@ -41,10 +53,15 @@ jobs:
         uses: actions/checkout@v4
       - name: Select website URL
         shell: bash
+        env:
+          INPUT_SITE_URL: ${{ github.event.inputs.site_url }}
         run: |
-          SITE_URL="${{ github.event.inputs.site_url }}"
+          SITE_URL="$INPUT_SITE_URL"
           if [[ -z "$SITE_URL" ]]; then SITE_URL="https://sanayeeweekly.wuaze.com"; fi
-          if [[ "$SITE_URL" != https://* ]]; then echo "The site URL must use HTTPS." >&2; exit 1; fi
+          if [[ "$SITE_URL" != https://* ]]; then
+            echo "The site URL must use HTTPS." >&2
+            exit 1
+          fi
           echo "SITE_URL=$SITE_URL" >> "$GITHUB_ENV"
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -54,11 +71,11 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
       - name: Install Android platform and build tools
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0" "platform-tools"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.14.3'
+          gradle-version: '8.13.0'
       - name: Build debug APK
         run: cd android-app && gradle --no-daemon -PsiteUrl="$SITE_URL" assembleDebug
       - name: Verify APK
