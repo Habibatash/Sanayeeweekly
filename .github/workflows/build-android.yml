@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   wordpress-theme:
-    name: Check and package WordPress theme
+    name: Check and package WordPress theme and menu fix
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
@@ -32,18 +32,21 @@ jobs:
           php-version: '8.3'
           tools: none
       - name: Check PHP syntax
-        run: find wordpress-theme/sanayeeweekly -name '*.php' -print0 | xargs -0 -n1 php -l
-      - name: Package WordPress theme
+        run: |
+          find wordpress-theme/sanayeeweekly -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l wordpress-theme/sanayeeweekly-menu-repair/sanayeeweekly-menu-repair.php
+      - name: Package WordPress theme and menu plugin
         run: |
           mkdir -p release-files
           cd wordpress-theme
           zip -qr ../release-files/Sanayeeweekly-WordPress-Theme.zip sanayeeweekly
-      - name: Upload theme artifact
+          zip -qr ../release-files/Sanayeeweekly-Menu-Repair-Plugin.zip sanayeeweekly-menu-repair
+      - name: Upload WordPress packages
         uses: actions/upload-artifact@v4
         with:
-          name: Sanayeeweekly-WordPress-Theme
-          path: release-files/Sanayeeweekly-WordPress-Theme.zip
-          retention-days: 30
+          name: Sanayeeweekly-WordPress-Packages
+          path: release-files/*.zip
+          retention-days: 90
 
   android:
     name: Build Android APK
@@ -75,14 +78,19 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.13.0'
+          gradle-version: '8.14.8'
+      - name: Confirm build tools
+        run: gradle --version && java -version
       - name: Build debug APK
-        run: cd android-app && gradle --no-daemon -PsiteUrl="$SITE_URL" assembleDebug
+        run: cd android-app && gradle --no-daemon --stacktrace -PsiteUrl="$SITE_URL" assembleDebug
       - name: Verify APK
-        run: test -s android-app/app/build/outputs/apk/debug/app-debug.apk
+        run: |
+          test -s android-app/app/build/outputs/apk/debug/app-debug.apk
+          mkdir -p release-files
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk release-files/Sanayeeweekly-Android-v1.0.0.apk
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: Sanayeeweekly-Android-APK
-          path: android-app/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 30
+          path: release-files/Sanayeeweekly-Android-v1.0.0.apk
+          retention-days: 90
