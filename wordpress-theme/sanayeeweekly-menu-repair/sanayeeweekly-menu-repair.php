@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Sanayeeweekly Menu Repair
  * Description: د Sanayeeweekly د موبایل او ډیسټاپ مینو، فرعي کټګوریو او سکرول خوندي سمون.
- * Version: 1.0.0
+ * Version: 1.0.2
  * Author: Sanayeeweekly
  * Requires at least: 6.0
  * Requires PHP: 7.4
