@@ -28,15 +28,15 @@ function sanayeeweekly_t($text) {
     $dictionary = array(
         'en' => array(
             'کورپاڼه'=>'Home','خبرونه'=>'News','نورې برخې'=>'Sections','تحلیل او راپورونه'=>'Analysis & Reports','خپرونې'=>'Media',
-            'افغانستان'=>'Afghanistan','سیمه'=>'Region','نړۍ'=>'World','سیاست'=>'Politics','سوداګرۍ او اقتصاد'=>'Business & Economy','روغتیا'=>'Health','تبصرې او تحلیلونه'=>'Opinion & Analysis','راپورونه'=>'Reports','مقالات'=>'Articles','راډیويي خپرونې'=>'Radio','ویډیوګانې'=>'Videos','بیارغونه او پراختیا'=>'Reconstruction & Development','د اشغال دوه لسیزې'=>'Two Decades of Occupation','عکسونه'=>'Photos','اسلام او کلتور'=>'Islam & Culture','لوبې'=>'Sports','ټکنالوژي'=>'Technology','مستند فلمونه'=>'Documentaries','سنایي اونیز'=>'Sanayee Weekly','سرمقاله'=>'Editorial','وروستي خبرونه'=>'Latest News','بېړني خبرونه'=>'Breaking News','نور وګورئ'=>'View all','تر اوسه خبر نه دی خپور شوی.'=>'No news has been published yet.','د اوونیزې PDF ولولئ / ښکته کړئ'=>'Read / Download Weekly PDF','د اوونیزې PDF نسخه'=>'Weekly PDF edition','PDF ولولئ'=>'Read PDF','PDF ډاونلوډ کړئ'=>'Download PDF','لیکوال: '=>'By: ','کتنې: '=>'Views: ','اړوند خبرونه'=>'Related News','Facebook کې شریکول'=>'Share on Facebook','په X کې شریکول'=>'Share on X','لینک کاپي کړئ'=>'Copy link','کاپي شو'=>'Copied','مخکینی'=>'Previous','راتلونکی'=>'Next','د ورځې او شپې بڼه'=>'Light / Dark mode','میلادي:'=>'Gregorian:','لمریز:'=>'Solar Hijri:','هجري قمري:'=>'Lunar Hijri:','مینو پرانیستل'=>'Open menu','مینو بندول'=>'Close menu','لټون'=>'Search','ټول حقوق خوندي دي.'=>'All rights reserved.','د خبرونو او باوري معلوماتو خپلواکه سرچینه'=>'An independent source of news and reliable information','مهم خبر'=>'Featured story','فرعي مینو پرانیستل'=>'Open submenu','اصلي مینو'=>'Main menu','ژبه وټاکئ'=>'Choose language','د ژبو د فعالولو لپاره Polylang نصب کړئ.'=>'Install Polylang to enable languages.'
+            'افغانستان'=>'Afghanistan','سیمه'=>'Region','نړۍ'=>'World','سیاست'=>'Politics','سوداګرۍ او اقتصاد'=>'Business & Economy','روغتیا'=>'Health','تبصرې او تحلیلونه'=>'Opinion & Analysis','راپورونه'=>'Reports','مقالات'=>'Articles','راډیويي خپرونې'=>'Radio','ویډیوګانې'=>'Videos','بیارغونه او پراختیا'=>'Reconstruction & Development','د اشغال دوه لسیزې'=>'Two Decades of Occupation','عکسونه'=>'Photos','اسلام او کلتور'=>'Islam & Culture','لوبې'=>'Sports','ټکنالوژي'=>'Technology','مستند فلمونه'=>'Documentaries','سنایي اونیز'=>'Sanayee Weekly','سرمقاله'=>'Editorial','وروستي خبرونه'=>'Latest News','بېړني خبرونه'=>'Breaking News','نور وګورئ'=>'View all','تر اوسه خبر نه دی خپور شوی.'=>'No news has been published yet.','د اوونیزې PDF ولولئ / ښکته کړئ'=>'Read / Download Weekly PDF','د اوونیزې PDF نسخه'=>'Weekly PDF edition','PDF ولولئ'=>'Read PDF','PDF ډاونلوډ کړئ'=>'Download PDF','لیکوال: '=>'By: ','کتنې: '=>'Views: ','اړوند خبرونه'=>'Related News','Facebook کې شریکول'=>'Share on Facebook','په X کې شریکول'=>'Share on X','لینک کاپي کړئ'=>'Copy link','کاپي شو'=>'Copied','مخکینی'=>'Previous','راتلونکی'=>'Next','د ورځې او شپې بڼه'=>'Light / Dark mode','میلادي:'=>'Gregorian:','لمریز:'=>'Solar Hijri:','هجري قمري:'=>'Lunar Hijri:','مینو پرانیستل'=>'Open menu','مینو بندول'=>'Close menu','لټون'=>'Search','ټول حقوق خوندي دي.'=>'All rights reserved.','د خبرونو او باوري معلوماتو خپلواکه سرچینه'=>'An independent source of news and reliable information','مهم خبر'=>'Featured story','فرعي مینو پرانیستل'=>'Open submenu','اصلي مینو'=>'Main menu','ژبه وټاکئ'=>'Choose language','د نېټې بڼه'=>'Date format','میلادي'=>'Gregorian','هجري لمریز'=>'Solar Hijri','هجري قمري'=>'Lunar Hijri','د ژبو د فعالولو لپاره Polylang نصب کړئ.'=>'Install Polylang to enable languages.'
         ),
         'fa' => array(
             'کورپاڼه'=>'صفحهٔ اصلی','خبرونه'=>'خبرها','نورې برخې'=>'بخش‌ها','تحلیل او راپورونه'=>'تحلیل و گزارش‌ها','خپرونې'=>'رسانه',
-            'افغانستان'=>'افغانستان','سیمه'=>'منطقه','نړۍ'=>'جهان','سیاست'=>'سیاست','سوداګرۍ او اقتصاد'=>'تجارت و اقتصاد','روغتیا'=>'سلامت','تبصرې او تحلیلونه'=>'دیدگاه و تحلیل','راپورونه'=>'گزارش‌ها','مقالات'=>'مقاله‌ها','راډیويي خپرونې'=>'برنامه‌های رادیویی','ویډیوګانې'=>'ویدیوها','بیارغونه او پراختیا'=>'بازسازی و توسعه','د اشغال دوه لسیزې'=>'دو دهه اشغال','عکسونه'=>'عکس‌ها','اسلام او کلتور'=>'اسلام و فرهنگ','لوبې'=>'ورزش','ټکنالوژي'=>'فناوری','مستند فلمونه'=>'مستندها','سنایي اونیز'=>'هفته‌نامه سنایی','سرمقاله'=>'سرمقاله','وروستي خبرونه'=>'آخرین خبرها','بېړني خبرونه'=>'خبرهای فوری','نور وګورئ'=>'مشاهده همه','تر اوسه خبر نه دی خپور شوی.'=>'هنوز خبری منتشر نشده است.','د اوونیزې PDF ولولئ / ښکته کړئ'=>'مطالعه / دریافت PDF هفته‌نامه','د اوونیزې PDF نسخه'=>'نسخه PDF هفته‌نامه','PDF ولولئ'=>'مطالعه PDF','PDF ډاونلوډ کړئ'=>'دانلود PDF','لیکوال: '=>'نویسنده: ','کتنې: '=>'بازدید: ','اړوند خبرونه'=>'خبرهای مرتبط','Facebook کې شریکول'=>'اشتراک در فیسبوک','په X کې شریکول'=>'اشتراک در ایکس','لینک کاپي کړئ'=>'کپی پیوند','کاپي شو'=>'کپی شد','مخکینی'=>'قبلی','راتلونکی'=>'بعدی','د ورځې او شپې بڼه'=>'حالت روشن / تاریک','میلادي:'=>'میلادی:','لمریز:'=>'هجری شمسی:','هجري قمري:'=>'هجری قمری:','مینو پرانیستل'=>'باز کردن فهرست','مینو بندول'=>'بستن فهرست','لټون'=>'جستجو','ټول حقوق خوندي دي.'=>'تمام حقوق محفوظ است.','د خبرونو او باوري معلوماتو خپلواکه سرچینه'=>'منبع مستقل خبرها و اطلاعات معتبر','مهم خبر'=>'خبر برجسته','فرعي مینو پرانیستل'=>'باز کردن زیرمنو','اصلي مینو'=>'فهرست اصلی','ژبه وټاکئ'=>'انتخاب زبان','د ژبو د فعالولو لپاره Polylang نصب کړئ.'=>'برای فعال‌سازی زبان‌ها Polylang را نصب کنید.'
+            'افغانستان'=>'افغانستان','سیمه'=>'منطقه','نړۍ'=>'جهان','سیاست'=>'سیاست','سوداګرۍ او اقتصاد'=>'تجارت و اقتصاد','روغتیا'=>'سلامت','تبصرې او تحلیلونه'=>'دیدگاه و تحلیل','راپورونه'=>'گزارش‌ها','مقالات'=>'مقاله‌ها','راډیويي خپرونې'=>'برنامه‌های رادیویی','ویډیوګانې'=>'ویدیوها','بیارغونه او پراختیا'=>'بازسازی و توسعه','د اشغال دوه لسیزې'=>'دو دهه اشغال','عکسونه'=>'عکس‌ها','اسلام او کلتور'=>'اسلام و فرهنگ','لوبې'=>'ورزش','ټکنالوژي'=>'فناوری','مستند فلمونه'=>'مستندها','سنایي اونیز'=>'هفته‌نامه سنایی','سرمقاله'=>'سرمقاله','وروستي خبرونه'=>'آخرین خبرها','بېړني خبرونه'=>'خبرهای فوری','نور وګورئ'=>'مشاهده همه','تر اوسه خبر نه دی خپور شوی.'=>'هنوز خبری منتشر نشده است.','د اوونیزې PDF ولولئ / ښکته کړئ'=>'مطالعه / دریافت PDF هفته‌نامه','د اوونیزې PDF نسخه'=>'نسخه PDF هفته‌نامه','PDF ولولئ'=>'مطالعه PDF','PDF ډاونلوډ کړئ'=>'دانلود PDF','لیکوال: '=>'نویسنده: ','کتنې: '=>'بازدید: ','اړوند خبرونه'=>'خبرهای مرتبط','Facebook کې شریکول'=>'اشتراک در فیسبوک','په X کې شریکول'=>'اشتراک در ایکس','لینک کاپي کړئ'=>'کپی پیوند','کاپي شو'=>'کپی شد','مخکینی'=>'قبلی','راتلونکی'=>'بعدی','د ورځې او شپې بڼه'=>'حالت روشن / تاریک','میلادي:'=>'میلادی:','لمریز:'=>'هجری شمسی:','هجري قمري:'=>'هجری قمری:','مینو پرانیستل'=>'باز کردن فهرست','مینو بندول'=>'بستن فهرست','لټون'=>'جستجو','ټول حقوق خوندي دي.'=>'تمام حقوق محفوظ است.','د خبرونو او باوري معلوماتو خپلواکه سرچینه'=>'منبع مستقل خبرها و اطلاعات معتبر','مهم خبر'=>'خبر برجسته','فرعي مینو پرانیستل'=>'باز کردن زیرمنو','اصلي مینو'=>'فهرست اصلی','ژبه وټاکئ'=>'انتخاب زبان','د نېټې بڼه'=>'قالب تاریخ','میلادي'=>'میلادی','هجري لمریز'=>'هجری شمسی','هجري قمري'=>'هجری قمری','د ژبو د فعالولو لپاره Polylang نصب کړئ.'=>'برای فعال‌سازی زبان‌ها Polylang را نصب کنید.'
         ),
         'ar' => array(
             'کورپاڼه'=>'الرئيسية','خبرونه'=>'الأخبار','نورې برخې'=>'الأقسام','تحلیل او راپورونه'=>'التحليل والتقارير','خپرونې'=>'الإعلام',
-            'افغانستان'=>'أفغانستان','سیمه'=>'المنطقة','نړۍ'=>'العالم','سیاست'=>'السياسة','سوداګرۍ او اقتصاد'=>'التجارة والاقتصاد','روغتیا'=>'الصحة','تبصرې او تحلیلونه'=>'الرأي والتحليل','راپورونه'=>'التقارير','مقالات'=>'المقالات','راډیويي خپرونې'=>'البرامج الإذاعية','ویډیوګانې'=>'الفيديوهات','بیارغونه او پراختیا'=>'الإعمار والتنمية','د اشغال دوه لسیزې'=>'عقدان من الاحتلال','عکسونه'=>'الصور','اسلام او کلتور'=>'الإسلام والثقافة','لوبې'=>'الرياضة','ټکنالوژي'=>'التكنولوجيا','مستند فلمونه'=>'الأفلام الوثائقية','سنایي اونیز'=>'الأسبوعية السنائية','سرمقاله'=>'افتتاحية','وروستي خبرونه'=>'آخر الأخبار','بېړني خبرونه'=>'أخبار عاجلة','نور وګورئ'=>'عرض الكل','تر اوسه خبر نه دی خپور شوی.'=>'لم يتم نشر أي أخبار بعد.','د اوونیزې PDF ولولئ / ښکته کړئ'=>'قراءة / تحميل PDF الأسبوعية','د اوونیزې PDF نسخه'=>'نسخة PDF الأسبوعية','PDF ولولئ'=>'قراءة PDF','PDF ډاونلوډ کړئ'=>'تحميل PDF','لیکوال: '=>'الكاتب: ','کتنې: '=>'المشاهدات: ','اړوند خبرونه'=>'أخبار ذات صلة','Facebook کې شریکول'=>'مشاركة على فيسبوك','په X کې شریکول'=>'مشاركة على X','لینک کاپي کړئ'=>'نسخ الرابط','کاپي شو'=>'تم النسخ','مخکینی'=>'السابق','راتلونکی'=>'التالي','د ورځې او شپې بڼه'=>'الوضع الفاتح / الداكن','میلادي:'=>'ميلادي:','لمریز:'=>'شمسي:','هجري قمري:'=>'هجري قمري:','مینو پرانیستل'=>'فتح القائمة','مینو بندول'=>'إغلاق القائمة','لټون'=>'بحث','ټول حقوق خوندي دي.'=>'جميع الحقوق محفوظة.','د خبرونو او باوري معلوماتو خپلواکه سرچینه'=>'مصدر مستقل للأخبار والمعلومات الموثوقة','مهم خبر'=>'خبر مميز','فرعي مینو پرانیستل'=>'فتح القائمة الفرعية','اصلي مینو'=>'القائمة الرئيسية','ژبه وټاکئ'=>'اختر اللغة','د ژبو د فعالولو لپاره Polylang نصب کړئ.'=>'ثبّت Polylang لتفعيل اللغات.'
+            'افغانستان'=>'أفغانستان','سیمه'=>'المنطقة','نړۍ'=>'العالم','سیاست'=>'السياسة','سوداګرۍ او اقتصاد'=>'التجارة والاقتصاد','روغتیا'=>'الصحة','تبصرې او تحلیلونه'=>'الرأي والتحليل','راپورونه'=>'التقارير','مقالات'=>'المقالات','راډیويي خپرونې'=>'البرامج الإذاعية','ویډیوګانې'=>'الفيديوهات','بیارغونه او پراختیا'=>'الإعمار والتنمية','د اشغال دوه لسیزې'=>'عقدان من الاحتلال','عکسونه'=>'الصور','اسلام او کلتور'=>'الإسلام والثقافة','لوبې'=>'الرياضة','ټکنالوژي'=>'التكنولوجيا','مستند فلمونه'=>'الأفلام الوثائقية','سنایي اونیز'=>'الأسبوعية السنائية','سرمقاله'=>'افتتاحية','وروستي خبرونه'=>'آخر الأخبار','بېړني خبرونه'=>'أخبار عاجلة','نور وګورئ'=>'عرض الكل','تر اوسه خبر نه دی خپور شوی.'=>'لم يتم نشر أي أخبار بعد.','د اوونیزې PDF ولولئ / ښکته کړئ'=>'قراءة / تحميل PDF الأسبوعية','د اوونیزې PDF نسخه'=>'نسخة PDF الأسبوعية','PDF ولولئ'=>'قراءة PDF','PDF ډاونلوډ کړئ'=>'تحميل PDF','لیکوال: '=>'الكاتب: ','کتنې: '=>'المشاهدات: ','اړوند خبرونه'=>'أخبار ذات صلة','Facebook کې شریکول'=>'مشاركة على فيسبوك','په X کې شریکول'=>'مشاركة على X','لینک کاپي کړئ'=>'نسخ الرابط','کاپي شو'=>'تم النسخ','مخکینی'=>'السابق','راتلونکی'=>'التالي','د ورځې او شپې بڼه'=>'الوضع الفاتح / الداكن','میلادي:'=>'ميلادي:','لمریز:'=>'شمسي:','هجري قمري:'=>'هجري قمري:','مینو پرانیستل'=>'فتح القائمة','مینو بندول'=>'إغلاق القائمة','لټون'=>'بحث','ټول حقوق خوندي دي.'=>'جميع الحقوق محفوظة.','د خبرونو او باوري معلوماتو خپلواکه سرچینه'=>'مصدر مستقل للأخبار والمعلومات الموثوقة','مهم خبر'=>'خبر مميز','فرعي مینو پرانیستل'=>'فتح القائمة الفرعية','اصلي مینو'=>'القائمة الرئيسية','ژبه وټاکئ'=>'اختر اللغة','د نېټې بڼه'=>'تنسيق التاريخ','میلادي'=>'ميلادي','هجري لمریز'=>'هجري شمسي','هجري قمري'=>'هجري قمري','د ژبو د فعالولو لپاره Polylang نصب کړئ.'=>'ثبّت Polylang لتفعيل اللغات.'
         )
     );
     return isset($dictionary[$language][$text]) ? $dictionary[$language][$text] : (string) $text;
@@ -199,12 +199,8 @@ function sanayeeweekly_author_name($post_id) {
     return $name ? $name : '';
 }
 function sanayeeweekly_time_ago($post_id = null) {
-    $stamp = get_post_time('U', true, $post_id);
-    $diff = max(0, time() - (int) $stamp);
-    if ($diff < 3600) return max(1, (int) floor($diff / 60)) . ' ' . sanayeeweekly_t('دقیقې مخکې');
-    if ($diff < 86400) return (int) floor($diff / 3600) . ' ' . sanayeeweekly_t('ساعته مخکې');
-    if ($diff < 604800) return (int) floor($diff / 86400) . ' ' . sanayeeweekly_t('ورځې مخکې');
-    return get_the_date('j F Y', $post_id);
+    // The selected calendar applies to every published story, including older archive items.
+    return sanayeeweekly_post_date($post_id);
 }
 function sanayeeweekly_card_media_badges($post_id) {
     $badges = array();
@@ -325,19 +321,36 @@ function sanayeeweekly_jdn_to_islamic($jdn) {
     $day = $jdn - sanayeeweekly_islamic_to_jdn($year,$month,1) + 1;
     return array($year,$month,$day);
 }
-function sanayeeweekly_hijri_date() {
-    $gy = (int) wp_date('Y'); $gm = (int) wp_date('n'); $gd = (int) wp_date('j');
-    if ($gy < 1600 || $gm < 1 || $gm > 12 || $gd < 1 || $gd > 31) return esc_html(wp_date('j F Y'));
-    $jalali = sanayeeweekly_gregorian_to_jalali($gy,$gm,$gd);
-    $islamic = sanayeeweekly_jdn_to_islamic(sanayeeweekly_gregorian_jdn($gy,$gm,$gd));
-    $lang = sanayeeweekly_current_language();
+function sanayeeweekly_current_calendar() {
+    $allowed = array('gregorian', 'solar', 'lunar');
+    $calendar = isset($_COOKIE['sanayeeweekly_calendar']) ? sanitize_key(wp_unslash($_COOKIE['sanayeeweekly_calendar'])) : 'solar';
+    return in_array($calendar, $allowed, true) ? $calendar : 'solar';
+}
+function sanayeeweekly_calendar_label($calendar = null) {
+    $calendar = $calendar ?: sanayeeweekly_current_calendar();
+    $labels = array(
+        'gregorian' => sanayeeweekly_t('میلادي'),
+        'solar' => sanayeeweekly_t('هجري لمریز'),
+        'lunar' => sanayeeweekly_t('هجري قمري')
+    );
+    return isset($labels[$calendar]) ? $labels[$calendar] : $labels['solar'];
+}
+function sanayeeweekly_format_timestamp($timestamp, $calendar = null) {
+    $timestamp = (int) $timestamp;
+    if ($timestamp <= 0) return '';
+    $calendar = $calendar ?: sanayeeweekly_current_calendar();
+
+    $year = (int) wp_date('Y', $timestamp, wp_timezone());
+    $month = (int) wp_date('n', $timestamp, wp_timezone());
+    $day = (int) wp_date('j', $timestamp, wp_timezone());
+
     $gregorian_months = array(
         'ps'=>array('جنوري','فبروري','مارچ','اپرېل','مې','جون','جولای','اګست','سپټمبر','اکتوبر','نومبر','ډسمبر'),
         'fa'=>array('ژانویه','فوریه','مارس','آوریل','مه','ژوئن','ژوئیه','اوت','سپتامبر','اکتبر','نوامبر','دسامبر'),
         'en'=>array('January','February','March','April','May','June','July','August','September','October','November','December'),
         'ar'=>array('يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر')
     );
-    $jalali_months = array(
+    $solar_months = array(
         'ps'=>array('حمل','ثور','جوزا','سرطان','اسد','سنبله','میزان','عقرب','قوس','جدی','دلو','حوت'),
         'fa'=>array('فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'),
         'en'=>array('Hamal','Sawr','Jawza','Saratan','Asad','Sunbula','Mizan','Aqrab','Qaws','Jadi','Dalwa','Hut'),
@@ -349,16 +362,65 @@ function sanayeeweekly_hijri_date() {
         'en'=>array('Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Ula','Jumada al-Thani','Rajab','Shaaban','Ramadan','Shawwal','Dhu al-Qadah','Dhu al-Hijjah'),
         'ar'=>array('محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة')
     );
-    $g_month = $gregorian_months[$lang] ?? $gregorian_months['ps'];
-    $j_month = $jalali_months[$lang] ?? $jalali_months['ps'];
-    $i_month = $lunar_months[$lang] ?? $lunar_months['ps'];
-    $dates = array(
-        array('میلادي:', sanayeeweekly_date_digits($gd) . ' ' . $g_month[$gm-1] . ' ' . sanayeeweekly_date_digits($gy)),
-        array('لمریز:', sanayeeweekly_date_digits($jalali[2]) . ' ' . $j_month[$jalali[1]-1] . ' ' . sanayeeweekly_date_digits($jalali[0])),
-        array('هجري قمري:', sanayeeweekly_date_digits($islamic[2]) . ' ' . $i_month[$islamic[1]-1] . ' ' . sanayeeweekly_date_digits($islamic[0]))
-    );
-    $html = array();
-    foreach ($dates as $date) $html[] = '<span class="date-piece"><b>' . esc_html(sanayeeweekly_t($date[0])) . '</b> ' . esc_html($date[1]) . '</span>';
-    return implode('<span class="date-sep" aria-hidden="true">·</span>', $html);
+
+    $language = sanayeeweekly_current_language();
+    $gregorian = $gregorian_months[$language] ?? $gregorian_months['ps'];
+    $solar = $solar_months[$language] ?? $solar_months['ps'];
+    $lunar = $lunar_months[$language] ?? $lunar_months['ps'];
+
+    if ($calendar === 'gregorian') {
+        $out_day = $day;
+        $out_month = $gregorian[$month - 1];
+        $out_year = $year;
+    } elseif ($calendar === 'lunar') {
+        // Arithmetic Islamic calendar; local moon-sighting announcements can differ by one day.
+        $islamic = sanayeeweekly_jdn_to_islamic(sanayeeweekly_gregorian_jdn($year, $month, $day));
+        $out_day = $islamic[2];
+        $out_month = $lunar[$islamic[1] - 1];
+        $out_year = $islamic[0];
+    } else {
+        $jalali = sanayeeweekly_gregorian_to_jalali($year, $month, $day);
+        $out_day = $jalali[2];
+        $out_month = $solar[$jalali[1] - 1];
+        $out_year = $jalali[0];
+    }
+
+    return sanayeeweekly_date_digits($out_day) . ' ' . $out_month . ' ' . sanayeeweekly_date_digits($out_year);
 }
+function sanayeeweekly_post_date($post_id = null) {
+    $timestamp = get_post_time('U', true, $post_id);
+    return sanayeeweekly_format_timestamp($timestamp);
+}
+function sanayeeweekly_hijri_date() {
+    $calendar = sanayeeweekly_current_calendar();
+    return '<span class="today-calendar-label">' . esc_html(sanayeeweekly_calendar_label($calendar)) . '</span> <span class="today-calendar-value">' . esc_html(sanayeeweekly_format_timestamp(time(), $calendar)) . '</span>';
+}
+function sanayeeweekly_calendar_switcher() {
+    $current = sanayeeweekly_current_calendar();
+    $options = array(
+        'gregorian' => sanayeeweekly_t('میلادي'),
+        'solar' => sanayeeweekly_t('هجري لمریز'),
+        'lunar' => sanayeeweekly_t('هجري قمري')
+    );
+    echo '<details class="language-dropdown calendar-dropdown" data-calendar-dropdown>';
+    echo '<summary class="language-trigger calendar-trigger" aria-label="' . esc_attr(sanayeeweekly_t('د نېټې بڼه')) . '">';
+    echo '<span class="language-symbol calendar-symbol" aria-hidden="true">ت</span>';
+    echo '<span class="language-current">' . esc_html(sanayeeweekly_calendar_label($current)) . '</span>';
+    echo '<svg class="language-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 5.75 4.5 4.5 4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    echo '</summary><ul class="language-options calendar-options">';
+    foreach ($options as $key => $label) {
+        echo '<li><button type="button" class="calendar-choice" data-calendar-choice="' . esc_attr($key) . '" aria-pressed="' . ($current === $key ? 'true' : 'false') . '"><span class="calendar-choice-name">' . esc_html($label) . '</span>';
+        if ($current === $key) echo '<span class="language-check" aria-hidden="true">✓</span>';
+        echo '</button></li>';
+    }
+    echo '</ul></details>';
+}
+function sanayeeweekly_localize_comment_date($date, $format, $comment) {
+    if (is_object($comment) && !empty($comment->comment_date_gmt)) {
+        $timestamp = strtotime($comment->comment_date_gmt . ' GMT');
+        if ($timestamp) return sanayeeweekly_format_timestamp($timestamp);
+    }
+    return $date;
+}
+add_filter('get_comment_date', 'sanayeeweekly_localize_comment_date', 20, 3);
 function sanayeeweekly_news_tabs() { sanayeeweekly_home_section('ډېر لوستل شوي خبرونه', 'weekly', 4); }
