@@ -1,12 +1,6 @@
 name: Build Sanayeeweekly Theme and Android App
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'wordpress-theme/**'
-      - 'android-app/**'
-      - '.github/workflows/**'
   workflow_dispatch:
     inputs:
       site_url:
