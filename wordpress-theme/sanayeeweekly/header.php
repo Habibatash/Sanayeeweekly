@@ -11,7 +11,7 @@
 <a class="screen-reader-text skip-link" href="#content"><?php echo esc_html(sanayeeweekly_t('منځپانګې ته لاړ شئ')); ?></a>
 <div class="topbar">
   <div class="wrap topbar-inner">
-    <div class="topbar-languages"><?php sanayeeweekly_language_switcher(); ?></div>
+    <div class="topbar-languages topbar-selectors"><?php sanayeeweekly_language_switcher(); ?><?php sanayeeweekly_calendar_switcher(); ?></div>
     <span class="today-date"><?php echo sanayeeweekly_hijri_date(); ?></span>
     <div class="topbar-actions">
       <button class="theme-toggle" type="button" aria-label="<?php echo esc_attr(sanayeeweekly_t('د ورځې او شپې بڼه')); ?>" aria-pressed="false"><span data-theme-icon aria-hidden="true">◐</span></button>
@@ -36,7 +36,7 @@
       <nav class="main-nav" id="primary-navigation" aria-label="<?php echo esc_attr(sanayeeweekly_t('اصلي مینو')); ?>">
         <div class="nav-head"><strong>Sanayeeweekly</strong><button class="nav-close" type="button" aria-label="<?php echo esc_attr(sanayeeweekly_t('مینو بندول')); ?>">×</button></div>
         <?php sanayeeweekly_render_primary_menu(); ?>
-        <div class="mobile-nav-tools"><?php sanayeeweekly_language_switcher(); ?></div>
+        <div class="mobile-nav-tools"><?php sanayeeweekly_language_switcher(); ?><?php sanayeeweekly_calendar_switcher(); ?></div>
       </nav>
       <button class="menu-backdrop" type="button" aria-label="<?php echo esc_attr(sanayeeweekly_t('مینو بندول')); ?>" tabindex="-1"></button>
       <div class="search-mini"><?php get_search_form(); ?></div>
