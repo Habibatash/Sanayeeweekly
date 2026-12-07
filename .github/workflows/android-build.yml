@@ -24,11 +24,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Clone source
-        run: |
-          set -Eeuo pipefail
-          git clone --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/sanayeeweekly-source"
-          cd "$RUNNER_TEMP/sanayeeweekly-source"
-          git checkout "$GITHUB_SHA"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Prepare Android SDK and WordPress plugin package
         run: |
@@ -43,7 +41,7 @@ jobs:
             yes | "$SDKMANAGER" --licenses >/dev/null || true
             "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
           fi
-          cd "$RUNNER_TEMP/sanayeeweekly-source"
+          cd "$GITHUB_WORKSPACE"
           php -l wordpress-plugin/sanayeeweekly-admin-app/sanayeeweekly-admin-app.php
           php -l wordpress-plugin/sanayeeweekly-admin-app/admin-v2.php
           find wordpress-theme/sanayeeweekly -name '*.php' -print0 | xargs -0 -n1 php -l
@@ -67,7 +65,7 @@ jobs:
           export PATH="$JAVA_HOME/bin:$GRADLE_HOME/bin:$PATH"
           java -version
           gradle --version
-          cd "$RUNNER_TEMP/sanayeeweekly-source/android-app"
+          cd "$GITHUB_WORKSPACE/android-app"
           gradle --no-daemon --stacktrace assembleDebug
           APK="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
