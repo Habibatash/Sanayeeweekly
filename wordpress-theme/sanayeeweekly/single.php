@@ -10,7 +10,7 @@ get_header();
     <h1><?php the_title(); ?></h1>
     <div class="article-meta">
       <span><?php echo esc_html(sanayeeweekly_t('لیکوال: ')); ?><?php echo esc_html(get_the_author()); ?></span>
-      <span><?php echo esc_html(get_the_date('j F Y')); ?></span>
+      <span><?php echo esc_html(sanayeeweekly_post_date($post_id)); ?></span>
       <span><?php echo esc_html(sanayeeweekly_t('کتنې: ')); ?><?php echo esc_html(number_format_i18n((int) get_post_meta($post_id, '_sanayeeweekly_views', true))); ?></span>
     </div>
     <?php if ($video !== '') : ?>
