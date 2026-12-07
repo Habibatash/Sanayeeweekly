@@ -124,6 +124,12 @@ function sanayeeweekly_language_marker($normalized, $code) {
     return '<span class="language-code">' . esc_html($code) . '</span>';
 }
 function sanayeeweekly_language_switcher() {
+    // Use the official GTranslate inline widget when present. Set GTranslate to its
+    // free on-page widget mode; paid subdirectory URLs require an active subscription.
+    if (shortcode_exists('gtranslate')) {
+        echo '<div class="sanayeeweekly-gtranslate" lang="ps" dir="rtl">' . do_shortcode('[gtranslate]') . '</div>';
+        return;
+    }
     $labels = array(
         'ps'=>array('name'=>'پښتو','code'=>'PS','dir'=>'rtl'),
         'fa'=>array('name'=>'دری','code'=>'دری','dir'=>'rtl'),
