@@ -3,7 +3,7 @@ Contributors: sanayeeweekly
 Requires at least: 6.0
 Tested up to: 7.1.5
 Requires PHP: 7.4
-Stable tag: 2.9.0
+Stable tag: 3.1.0
 License: GPLv2 or later
 
 د Sanayeeweekly لپاره ځانګړی پښتو RTL خبري قالب.
