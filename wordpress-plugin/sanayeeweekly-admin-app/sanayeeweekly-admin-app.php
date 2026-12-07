@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: سنایي اونیز Admin App
+ * Plugin Name: سنایي اونیز – د مدیر اپ
  * Description: د سنایي اونیز د WordPress لپاره ځانګړی مدیریتي مرکز؛ خبرونه، انځورونه، ویډیو، غږ، PDF او نور فایلونه اداره کوي.
  * Version: 1.1.1
  * Author: سنایي اونیز
