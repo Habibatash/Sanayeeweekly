@@ -1,6 +1,10 @@
 package com.sanayeeweekly.app;
 
 import android.app.Activity;
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.AnimatorSet;
+import android.animation.ObjectAnimator;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -12,6 +16,7 @@ import android.os.Environment;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.ValueCallback;
@@ -23,6 +28,7 @@ import android.webkit.WebViewClient;
 import android.webkit.URLUtil;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -33,6 +39,11 @@ public class MainActivity extends Activity {
     private ProgressBar progress;
     private ValueCallback<Uri[]> fileCallback;
     private static final int FILE_REQUEST = 4102;
+    private long lastBackPress = 0L;
+    private View welcomeRing;
+    private ImageView welcomeLogo;
+    private TextView welcomeTitle;
+    private TextView welcomeCaption;
 
     private String siteRoot() {
         return BuildConfig.SITE_URL.replaceAll("/+$", "");
@@ -53,7 +64,7 @@ public class MainActivity extends Activity {
         heading.setBackgroundColor(Color.rgb(8, 42, 62));
 
         TextView title = new TextView(this);
-        title.setText("Sanayeeweekly — د مدیر اپ");
+        title.setText("سنایي اونیز — د مدیر اپ");
         title.setTextColor(Color.WHITE);
         title.setTextSize(17);
         title.setGravity(Gravity.RIGHT);
@@ -62,7 +73,7 @@ public class MainActivity extends Activity {
         heading.addView(title, new LinearLayout.LayoutParams(-1, -2));
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("د WordPress د کارن‌نوم او پټنوم له لارې ننوتل");
+        subtitle.setText("د خپل حساب له لارې د خپرونو مدیریت");
         subtitle.setTextColor(Color.rgb(205, 225, 235));
         subtitle.setTextSize(11);
         subtitle.setGravity(Gravity.RIGHT);
@@ -97,7 +108,11 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         root.addView(webView, new LinearLayout.LayoutParams(-1, 0, 1f));
-        setContentView(root);
+        FrameLayout appFrame = new FrameLayout(this);
+        appFrame.addView(root, new FrameLayout.LayoutParams(-1, -1));
+        View welcomeSplash = buildWelcomeSplash();
+        appFrame.addView(welcomeSplash, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(appFrame);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -160,6 +175,106 @@ public class MainActivity extends Activity {
         } else {
             webView.loadUrl(siteRoot() + "/wp-admin/admin.php?page=sanayeeweekly-admin-app");
         }
+        animateWelcomeSplash(welcomeSplash);
+    }
+
+    private View buildWelcomeSplash() {
+        LinearLayout splash = new LinearLayout(this);
+        splash.setOrientation(LinearLayout.VERTICAL);
+        splash.setGravity(Gravity.CENTER);
+        splash.setPadding(dp(25), dp(30), dp(25), dp(30));
+        GradientDrawable background = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.rgb(5, 38, 61), Color.rgb(7, 91, 119), Color.rgb(13, 55, 81)});
+        splash.setBackground(background);
+
+        FrameLayout stage = new FrameLayout(this);
+        stage.setElevation(dp(8));
+        LinearLayout.LayoutParams stageParams = new LinearLayout.LayoutParams(dp(154), dp(154));
+        stageParams.bottomMargin = dp(22);
+        splash.addView(stage, stageParams);
+
+        welcomeRing = new View(this);
+        GradientDrawable ringDrawable = new GradientDrawable();
+        ringDrawable.setShape(GradientDrawable.OVAL);
+        ringDrawable.setColor(Color.TRANSPARENT);
+        ringDrawable.setStroke(dp(3), Color.rgb(111, 220, 230));
+        welcomeRing.setBackground(ringDrawable);
+        stage.addView(welcomeRing, new FrameLayout.LayoutParams(-1, -1));
+
+        welcomeLogo = new ImageView(this);
+        welcomeLogo.setImageResource(R.drawable.sanayeeweekly_logo);
+        welcomeLogo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        welcomeLogo.setPadding(dp(17), dp(17), dp(17), dp(17));
+        GradientDrawable logoBackground = new GradientDrawable();
+        logoBackground.setShape(GradientDrawable.OVAL);
+        logoBackground.setColor(Color.WHITE);
+        welcomeLogo.setBackground(logoBackground);
+        welcomeLogo.setClipToOutline(true);
+        FrameLayout.LayoutParams logoParams = new FrameLayout.LayoutParams(dp(112), dp(112), Gravity.CENTER);
+        stage.addView(welcomeLogo, logoParams);
+
+        welcomeTitle = new TextView(this);
+        welcomeTitle.setText("سنایي اونیز ته ښه راغلاست");
+        welcomeTitle.setTextColor(Color.WHITE);
+        welcomeTitle.setTextSize(23);
+        welcomeTitle.setGravity(Gravity.CENTER);
+        welcomeTitle.setTextDirection(View.TEXT_DIRECTION_RTL);
+        welcomeTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        welcomeTitle.setAlpha(0f);
+        splash.addView(welcomeTitle, new LinearLayout.LayoutParams(-1, -2));
+
+        welcomeCaption = new TextView(this);
+        welcomeCaption.setText("د خبرونو او باوري معلوماتو خپلواکه سرچینه");
+        welcomeCaption.setTextColor(Color.rgb(211, 236, 242));
+        welcomeCaption.setTextSize(13);
+        welcomeCaption.setGravity(Gravity.CENTER);
+        welcomeCaption.setTextDirection(View.TEXT_DIRECTION_RTL);
+        welcomeCaption.setAlpha(0f);
+        LinearLayout.LayoutParams captionParams = new LinearLayout.LayoutParams(-1, -2);
+        captionParams.topMargin = dp(8);
+        splash.addView(welcomeCaption, captionParams);
+
+        View accent = new View(this);
+        GradientDrawable accentDrawable = new GradientDrawable();
+        accentDrawable.setCornerRadius(dp(4));
+        accentDrawable.setColor(Color.rgb(218, 177, 91));
+        accent.setBackground(accentDrawable);
+        LinearLayout.LayoutParams accentParams = new LinearLayout.LayoutParams(dp(54), dp(3));
+        accentParams.topMargin = dp(25);
+        splash.addView(accent, accentParams);
+        return splash;
+    }
+
+    private void animateWelcomeSplash(View splash) {
+        ObjectAnimator ringSpin = ObjectAnimator.ofFloat(welcomeRing, View.ROTATION, 0f, 360f);
+        ringSpin.setDuration(2100);
+        ObjectAnimator logoTurn = ObjectAnimator.ofFloat(welcomeLogo, View.ROTATION_Y, -85f, 0f, 360f);
+        logoTurn.setDuration(1900);
+        ObjectAnimator scaleX = ObjectAnimator.ofFloat(welcomeLogo, View.SCALE_X, 0.72f, 1.08f, 1f);
+        scaleX.setDuration(1500);
+        ObjectAnimator scaleY = ObjectAnimator.ofFloat(welcomeLogo, View.SCALE_Y, 0.72f, 1.08f, 1f);
+        scaleY.setDuration(1500);
+        ObjectAnimator titleFade = ObjectAnimator.ofFloat(welcomeTitle, View.ALPHA, 0f, 1f);
+        titleFade.setDuration(900);
+        titleFade.setStartDelay(350);
+        ObjectAnimator captionFade = ObjectAnimator.ofFloat(welcomeCaption, View.ALPHA, 0f, 1f);
+        captionFade.setDuration(800);
+        captionFade.setStartDelay(650);
+
+        AnimatorSet intro = new AnimatorSet();
+        intro.playTogether(ringSpin, logoTurn, scaleX, scaleY, titleFade, captionFade);
+        intro.setInterpolator(new AccelerateDecelerateInterpolator());
+        intro.addListener(new AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(Animator animation) {
+                splash.animate().alpha(0f).setStartDelay(250).setDuration(450).withEndAction(() -> {
+                    if (splash.getParent() instanceof ViewGroup) {
+                        ((ViewGroup) splash.getParent()).removeView(splash);
+                    }
+                }).start();
+            }
+        });
+        intro.start();
     }
 
     private Intent buildFilePickerIntent(WebChromeClient.FileChooserParams params) {
@@ -321,8 +436,15 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
+        long now = System.currentTimeMillis();
+        if (now - lastBackPress < 2000L) {
+            // Close the app without sending a WordPress logout request or clearing WebView cookies.
+            CookieManager.getInstance().flush();
+            finish();
+            return;
+        }
+        lastBackPress = now;
+        Toast.makeText(this, "د اپ د بندولو لپاره یو ځل بیا د بېرته تګ تڼۍ کېکاږئ.", Toast.LENGTH_SHORT).show();
     }
 
     @Override protected void onDestroy() {
@@ -330,6 +452,7 @@ public class MainActivity extends Activity {
             fileCallback.onReceiveValue(null);
             fileCallback = null;
         }
+        CookieManager.getInstance().flush();
         if (webView != null) {
             webView.stopLoading();
             webView.destroy();
