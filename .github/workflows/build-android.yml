@@ -96,3 +96,5 @@ jobs:
           name: Sanayeeweekly-Android-APK
           path: release-files/Sanayeeweekly-Android-v1.0.0.apk
           retention-days: 90
+
+# Re-run the packaging workflow after the repository visibility change.
