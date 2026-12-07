@@ -2,7 +2,7 @@
 /**
  * Plugin Name: سنایي اونیز
  * Description: د سنایي اونیز د WordPress لپاره ځانګړی مدیریتي مرکز؛ خبرونه، انځورونه، ویډیو، غږ، PDF او نور فایلونه اداره کوي.
- * Version: 1.4.0
+ * Version: 2.0.0
  * Author: سنایي اونیز
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -10,6 +10,7 @@
 if (!defined('ABSPATH')) { exit; }
 
 require_once __DIR__ . '/admin-v2.php';
+require_once __DIR__ . '/native-api.php';
 
 function swadminapp_menu() {
     add_menu_page('سنایي اونیز', 'سنایي اونیز', 'edit_posts', 'sanayeeweekly-admin-app', 'swadminapp_page', 'dashicons-smartphone', 3);
