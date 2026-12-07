@@ -26,7 +26,7 @@ $featured_id = 0;
 <section class="welcome-panel"><span class="welcome-eyebrow">سنایي اونیز</span><h1><?php echo esc_html(sanayeeweekly_t('د خبرونو او باوري معلوماتو خپلواکه سرچینه')); ?></h1><p><?php echo esc_html(sanayeeweekly_t('تر اوسه خبر نه دی خپور شوی.')); ?></p></section>
 <?php endif; ?>
 <nav class="quick-categories" aria-label="<?php echo esc_attr(sanayeeweekly_t('چټک کټګورۍ')); ?>">
-<?php foreach (array('afghanistan','region','world','politics','economy','weekly') as $slug) : $name = sanayeeweekly_category_name($slug); if ($name) : ?>
+<?php foreach (array('afghanistan','politics','economy','security','world','society','education','weekly') as $slug) : $name = sanayeeweekly_category_name($slug); if ($name) : ?>
 <a href="<?php echo esc_url(sanayeeweekly_category_url($slug)); ?>"><?php echo esc_html($name); ?><span aria-hidden="true">←</span></a>
 <?php endif; endforeach; ?>
 </nav>
