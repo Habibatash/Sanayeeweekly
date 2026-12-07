@@ -34,7 +34,7 @@
     <div class="wrap nav-wrap">
       <button class="burger" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="<?php echo esc_attr(sanayeeweekly_t('مینو پرانیستل')); ?>"><span></span><span></span><span></span></button>
       <nav class="main-nav" id="primary-navigation" aria-label="<?php echo esc_attr(sanayeeweekly_t('اصلي مینو')); ?>">
-        <div class="nav-head"><strong>Sanayeeweekly</strong><button class="nav-close" type="button" aria-label="<?php echo esc_attr(sanayeeweekly_t('مینو بندول')); ?>">×</button></div>
+        <div class="nav-head"><strong>سنایي اونیز</strong><button class="nav-close" type="button" aria-label="<?php echo esc_attr(sanayeeweekly_t('مینو بندول')); ?>">×</button></div>
         <?php sanayeeweekly_render_primary_menu(); ?>
         <div class="mobile-nav-tools"><?php sanayeeweekly_language_switcher(); ?><?php sanayeeweekly_calendar_switcher(); ?></div>
       </nav>
