@@ -92,12 +92,27 @@ document.addEventListener('DOMContentLoaded', function () {
     if (initialIcon) initialIcon.textContent = initialTheme === 'dark' ? '☀' : '☾';
   }
 
-  // Delegated click handling also works when the header is refreshed or replaced.
-  document.addEventListener('click', function (event) {
-    var button = event.target && event.target.closest ? event.target.closest('.theme-toggle') : null;
-    if (!button) return;
-    event.preventDefault();
-    var nextTheme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    applyTheme(nextTheme, button);
+  // Bind the visible toggle directly so mobile taps and clicks behave consistently.
+  if (themeToggle) {
+    themeToggle.addEventListener('click', function (event) {
+      event.preventDefault();
+      var nextTheme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(nextTheme, themeToggle);
+    });
+  }
+
+  // The calendar preference is separate from the language and is shared by every page.
+  document.querySelectorAll('[data-calendar-dropdown]').forEach(function (dropdown) {
+    dropdown.querySelectorAll('[data-calendar-choice]').forEach(function (choice) {
+      choice.addEventListener('click', function () {
+        var calendar = choice.getAttribute('data-calendar-choice');
+        if (['gregorian', 'solar', 'lunar'].indexOf(calendar) === -1) return;
+        try { localStorage.setItem('sanayeeweekly-calendar', calendar); } catch (error) {}
+        var secure = window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = 'sanayeeweekly_calendar=' + encodeURIComponent(calendar) +
+          '; path=/; max-age=31536000; SameSite=Lax' + secure;
+        window.location.reload();
+      });
+    });
   });
 });
