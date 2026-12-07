@@ -11,6 +11,9 @@ if (!defined('ABSPATH')) { exit; }
  */
 function sw_native_auth_from_app_header($user_id) {
     if ($user_id) return $user_id;
+    if (!function_exists('is_ssl') || !is_ssl()) return $user_id;
+    $request_uri = isset($_SERVER['REQUEST_URI']) ? (string) $_SERVER['REQUEST_URI'] : '';
+    if (strpos($request_uri, '/wp-json/sanayeeweekly-native/v1/') === false) return $user_id;
     if (empty($_SERVER['HTTP_X_SANAYEEWEEKLY_AUTHORIZATION'])) return $user_id;
 
     $header = trim((string) $_SERVER['HTTP_X_SANAYEEWEEKLY_AUTHORIZATION']);
