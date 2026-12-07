@@ -20,6 +20,7 @@ function sw_native_post($p) {
         'featured_media'=>(int)$image_id,
         'featured_image'=>$image_id ? wp_get_attachment_image_url($image_id,'large') : '',
         'categories'=>$cats,
+        'author_name'=>(string)get_post_meta($p->ID,'_sanayeeweekly_author_name',true),
         'important'=>(bool)get_post_meta($p->ID,'_sanayeeweekly_featured',true),
         'breaking'=>(bool)get_post_meta($p->ID,'_sanayeeweekly_breaking',true),
         'video_url'=>(string)get_post_meta($p->ID,'_sanayeeweekly_video',true)
@@ -52,6 +53,9 @@ function sw_native_save_post(WP_REST_Request $r) {
     $saved = $id ? wp_update_post($data,true) : wp_insert_post($data,true);
     if (is_wp_error($saved)) return $saved;
     if (!$saved) return new WP_Error('save_failed','خبر خوندي نه شو.',array('status'=>500));
+    $author_name = sanitize_text_field((string)$r->get_param('author_name'));
+    if ($author_name !== '') update_post_meta($saved,'_sanayeeweekly_author_name',$author_name);
+    else delete_post_meta($saved,'_sanayeeweekly_author_name');
     if (current_user_can('upload_files')) {
         $featured=absint($r->get_param('featured_media'));
         if ($featured && get_post_type($featured)==='attachment') set_post_thumbnail($saved,$featured);
