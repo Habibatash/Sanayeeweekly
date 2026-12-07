@@ -10,6 +10,13 @@ add_action('admin_post_swav2_upload','swav2_upload');
 add_action('admin_post_swav2_delete_media','swav2_delete_media');
 add_action('admin_post_swav2_category','swav2_category');
 add_action('admin_post_swav2_category_delete','swav2_category_delete');
+add_action('admin_post_swav2_comment_action','swav2_comment_action');
+add_action('admin_post_swav2_user_create','swav2_user_create');
+add_action('admin_post_swav2_menu_create','swav2_menu_create');
+add_action('admin_post_swav2_menu_add_item','swav2_menu_add_item');
+add_action('admin_post_swav2_menu_delete_item','swav2_menu_delete_item');
+add_action('admin_post_swav2_menu_assign','swav2_menu_assign');
+add_action('admin_post_swav2_settings_save','swav2_settings_save');
 
 function swav2_screen(){return is_admin() && isset($_GET['page']) && sanitize_key(wp_unslash($_GET['page']))==='sanayeeweekly-admin-app';}
 function swav2_toolbar_off($show){return swav2_screen()?false:$show;}
