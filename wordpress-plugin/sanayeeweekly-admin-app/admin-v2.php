@@ -1,5 +1,5 @@
 <?php
-/* Sanayeeweekly Admin App v2 — replace the default WordPress admin shell with an app-first Pashto panel. */
+/* سنایي اونیز Admin App v2 — replace the default WordPress admin shell with an app-first Pashto panel. */
 if (!defined('ABSPATH')) { exit; }
 add_action('admin_menu','swav2_replace_admin_page',100);
 add_filter('show_admin_bar','swav2_toolbar_off',PHP_INT_MAX);
@@ -14,18 +14,18 @@ add_action('admin_post_swav2_category_delete','swav2_category_delete');
 function swav2_screen(){return is_admin() && isset($_GET['page']) && sanitize_key(wp_unslash($_GET['page']))==='sanayeeweekly-admin-app';}
 function swav2_toolbar_off($show){return swav2_screen()?false:$show;}
 function swav2_hide_wp_shell(){if(!swav2_screen())return;echo '<style id="swav2-no-wp-bar">#wpadminbar,#adminmenumain,#adminmenuwrap,#adminmenuback,#screen-meta-links,#screen-meta,#wpfooter{display:none!important}html.wp-toolbar{padding-top:0!important}body.wp-admin{padding-top:0!important;background:#f2f7f9!important}#wpcontent,#wpbody,#wpbody-content{margin:0!important;padding:0!important;min-height:100vh!important}.update-nag,.notice:not(.swav2-notice),.updated:not(.swav2-notice),.error:not(.swav2-notice){display:none!important}</style>';}
-function swav2_replace_admin_page(){remove_menu_page('sanayeeweekly-admin-app');add_menu_page('Sanayeeweekly Admin App','د مدیر اپ','edit_posts','sanayeeweekly-admin-app','swav2_render','dashicons-smartphone',3);}
+function swav2_replace_admin_page(){remove_menu_page('sanayeeweekly-admin-app');add_menu_page('سنایي اونیز Admin App','د مدیر اپ','edit_posts','sanayeeweekly-admin-app','swav2_render','dashicons-smartphone',3);}
 function swav2_url($tab='home',$args=array()){return add_query_arg(array_merge(array('page'=>'sanayeeweekly-admin-app','tab'=>$tab),$args),admin_url('admin.php'));}
 function swav2_back($tab,$notice){wp_safe_redirect(swav2_url($tab,array('notice'=>$notice)));exit;}
 function swav2_allowed($tab){$caps=array('home'=>'edit_posts','publish'=>'edit_posts','posts'=>'edit_posts','pages'=>'edit_pages','media'=>'upload_files','categories'=>'manage_categories');return current_user_can(isset($caps[$tab])?$caps[$tab]:'edit_posts');}
 function swav2_render(){
  if(!current_user_can('edit_posts'))wp_die('دې برخې ته د ننوتلو اجازه نه لرئ.','اجازه نشته',array('response'=>403));
  $tab=sanitize_key(wp_unslash($_GET['tab']??'home'));$tabs=array('home'=>'کورپاڼه','publish'=>'نوی خبر','posts'=>'خبرونه','pages'=>'پاڼې','media'=>'رسنۍ او فایلونه','categories'=>'کټګورۍ');if(!isset($tabs[$tab])||!swav2_allowed($tab))$tab='home';$u=wp_get_current_user();
- echo '<div class="swav2" dir="rtl"><style>'.swav2_css().'</style><header class="swav2-head"><div class="swav2-brand"><span class="swav2-logo">S</span><span><b>Sanayeeweekly</b><small>د خپرونو مدیریتي مرکز</small></span></div><div class="swav2-user"><span class="swav2-avatar">'.esc_html(function_exists('mb_substr')?mb_substr(($u->display_name?:$u->user_login),0,1):substr(($u->display_name?:$u->user_login),0,1)).'</span><span><b>'.esc_html($u->display_name?:$u->user_login).'</b><small>مدیریتي حساب</small></span><a class="swav2-btn swav2-light swav2-sm" href="'.esc_url(wp_logout_url(wp_login_url())).'">وتل</a></div></header><nav class="swav2-nav">';
+ echo '<div class="swav2" dir="rtl"><style>'.swav2_css().'</style><header class="swav2-head"><div class="swav2-brand"><span class="swav2-logo">S</span><span><b>سنایي اونیز</b><small>د خپرونو مدیریتي مرکز</small></span></div><div class="swav2-user"><span class="swav2-avatar">'.esc_html(function_exists('mb_substr')?mb_substr(($u->display_name?:$u->user_login),0,1):substr(($u->display_name?:$u->user_login),0,1)).'</span><span><b>'.esc_html($u->display_name?:$u->user_login).'</b><small>مدیریتي حساب</small></span><a class="swav2-btn swav2-light swav2-sm" href="'.esc_url(wp_logout_url(wp_login_url())).'">وتل</a></div></header><nav class="swav2-nav">';
  $icons=array('home'=>'⌂','publish'=>'＋','posts'=>'▤','pages'=>'▣','media'=>'▧','categories'=>'◫');foreach($tabs as $k=>$label)if(swav2_allowed($k))echo '<a class="'.($tab===$k?'active':'').'" href="'.esc_url(swav2_url($k)).'"><span>'.esc_html($icons[$k]).'</span>'.esc_html($label).'</a>';
  echo '</nav><main class="swav2-main"><div class="swav2-page-title"><div><small>د ادارې برخه</small><h1>'.esc_html($tabs[$tab]).'</h1></div><time>'.esc_html(wp_date('j F Y')).'</time></div>';swav2_notice();
  switch($tab){case 'publish':swav2_editor();break;case 'posts':swav2_content_list('post');break;case 'pages':swav2_content_list('page');break;case 'media':swav2_media();break;case 'categories':swav2_categories();break;default:swav2_home();}
- echo '</main><footer class="swav2-foot">دا ټول کارونه د Sanayeeweekly له همدې اپ‌پاڼې ترسره کېږي؛ د WordPress توره پټه او انګلیسي مېنو پټې دي.</footer></div>';
+ echo '</main><footer class="swav2-foot">ټول کارونه د سنایي اونیز له همدې اپ‌پاڼې ترسره کېږي؛ د زړې تورې پټې پر ځای ساده پښتو مېنو کارول کېږي.</footer></div>';
 }
 function swav2_notice(){
  $n=sanitize_key(wp_unslash($_GET['notice']??''));if(!$n)return;$m=array('saved'=>'بدلونونه خوندي شول.','published'=>'خبر خپور شو.','draft'=>'مسوده خوندي شوه.','deleted'=>'توکی حذف شو.','uploaded'=>'فایلونه پورته شول.','warning'=>'ځینې فایلونه پورته نه شول.','failed'=>'عملیات بشپړ نه شول؛ معلومات او د فایل اندازه وګورئ.');$class=in_array($n,array('saved','published','draft','deleted','uploaded'),true)?'ok':'warn';echo '<div class="swav2-notice '.$class.'">'.esc_html($m[$n]??'عملیات بشپړ شول.').'</div>';$errors=get_transient('swav2-errors-'.get_current_user_id());if(is_array($errors)&&$errors){echo '<ul class="swav2-notice warn">';foreach($errors as $e)echo '<li>'.esc_html($e).'</li>';echo '</ul>';delete_transient('swav2-errors-'.get_current_user_id());}
