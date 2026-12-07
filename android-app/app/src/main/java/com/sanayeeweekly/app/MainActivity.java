@@ -12,6 +12,8 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Build;
+import android.view.WindowInsets;
 import android.os.Environment;
 import android.view.Gravity;
 import android.view.View;
@@ -27,7 +29,6 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.URLUtil;
 import android.widget.FrameLayout;
-import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -51,6 +52,7 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
         getWindow().setStatusBarColor(Color.rgb(8, 42, 62));
         getWindow().setNavigationBarColor(Color.rgb(8, 42, 62));
 
@@ -83,24 +85,28 @@ public class MainActivity extends Activity {
         heading.addView(subtitle, subtitleParams);
         root.addView(heading, new LinearLayout.LayoutParams(-1, -2));
 
-        HorizontalScrollView navScroll = new HorizontalScrollView(this);
-        navScroll.setHorizontalScrollBarEnabled(false);
-        navScroll.setFillViewport(false);
-        navScroll.setBackgroundColor(Color.rgb(238, 246, 248));
-        navScroll.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         LinearLayout nav = new LinearLayout(this);
-        nav.setOrientation(LinearLayout.HORIZONTAL);
-        nav.setGravity(Gravity.CENTER_VERTICAL);
-        nav.setPadding(dp(8), dp(7), dp(8), dp(7));
+        nav.setOrientation(LinearLayout.VERTICAL);
+        nav.setPadding(dp(5), dp(6), dp(5), dp(6));
+        nav.setBackgroundColor(Color.rgb(238, 246, 248));
         nav.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        addAdminButton(nav, "کورپاڼه", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=home");
-        addAdminButton(nav, "نوی خبر", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=publish");
-        addAdminButton(nav, "خبرونه", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=posts");
-        addAdminButton(nav, "پاڼې", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=pages");
-        addAdminButton(nav, "رسنۍ او فایلونه", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=media");
-        addAdminButton(nav, "کټګورۍ", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=categories");
-        navScroll.addView(nav);
-        root.addView(navScroll, new LinearLayout.LayoutParams(-1, -2));
+
+        LinearLayout navRow1 = new LinearLayout(this);
+        navRow1.setOrientation(LinearLayout.HORIZONTAL);
+        navRow1.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        LinearLayout navRow2 = new LinearLayout(this);
+        navRow2.setOrientation(LinearLayout.HORIZONTAL);
+        navRow2.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+
+        addAdminButton(navRow1, "کورپاڼه", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=home");
+        addAdminButton(navRow1, "نوی خبر", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=publish");
+        addAdminButton(navRow1, "خبرونه", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=posts");
+        addAdminButton(navRow2, "پاڼې", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=pages");
+        addAdminButton(navRow2, "رسنۍ او فایلونه", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=media");
+        addAdminButton(navRow2, "کټګورۍ", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=categories");
+        nav.addView(navRow1, new LinearLayout.LayoutParams(-1, -2));
+        nav.addView(navRow2, new LinearLayout.LayoutParams(-1, -2));
+        root.addView(nav, new LinearLayout.LayoutParams(-1, -2));
 
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
@@ -110,6 +116,20 @@ public class MainActivity extends Activity {
         root.addView(webView, new LinearLayout.LayoutParams(-1, 0, 1f));
         FrameLayout appFrame = new FrameLayout(this);
         appFrame.addView(root, new FrameLayout.LayoutParams(-1, -1));
+        appFrame.setOnApplyWindowInsetsListener((view, insets) -> {
+            int topInset;
+            int bottomInset;
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
+                topInset = bars.top;
+                bottomInset = bars.bottom;
+            } else {
+                topInset = insets.getSystemWindowInsetTop();
+                bottomInset = insets.getSystemWindowInsetBottom();
+            }
+            root.setPadding(0, topInset, 0, bottomInset);
+            return insets;
+        });
         View welcomeSplash = buildWelcomeSplash();
         appFrame.addView(welcomeSplash, new FrameLayout.LayoutParams(-1, -1));
         setContentView(appFrame);
@@ -336,19 +356,20 @@ public class MainActivity extends Activity {
         TextView button = new TextView(this);
         button.setText(label);
         button.setTextColor(Color.rgb(8, 55, 72));
-        button.setTextSize(12);
+        button.setTextSize(11);
+        button.setMaxLines(2);
         button.setTypeface(null, android.graphics.Typeface.BOLD);
         button.setGravity(Gravity.CENTER);
-        button.setPadding(dp(14), dp(9), dp(14), dp(9));
-        button.setBackground(rounded(Color.WHITE, dp(18), Color.rgb(210, 226, 231)));
+        button.setPadding(dp(5), dp(8), dp(5), dp(8));
+        button.setBackground(rounded(Color.WHITE, dp(16), Color.rgb(210, 226, 231)));
         button.setClickable(true);
         button.setFocusable(true);
         button.setOnClickListener(v -> {
             if (webView != null) webView.loadUrl(siteRoot() + path);
         });
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, -2);
-        params.leftMargin = dp(5);
-        params.rightMargin = dp(5);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(42), 1f);
+        params.leftMargin = dp(3);
+        params.rightMargin = dp(3);
         nav.addView(button, params);
     }
 
