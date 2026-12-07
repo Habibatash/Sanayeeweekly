@@ -515,7 +515,7 @@ public class MainActivity extends Activity {
                     categories=cats;
                     String[] names=new String[cats.length()];
                     int selected=0;
-                    for(int i=0;i<cats.length();i++){JSONObject item=cats.optJSONObject(i);names[i]=item.optString("name");if(existing!=null&&item.optInt("id")==existing.optJSONArray("categories").optJSONObject(0).optInt("id"))selected=i;}
+                    for(int i=0;i<cats.length();i++){JSONObject item=cats.optJSONObject(i);names[i]=item.optString("name");if(existing!=null&&existing.optJSONArray("categories")!=null&&existing.optJSONArray("categories").length()>0&&item.optInt("id")==existing.optJSONArray("categories").optJSONObject(0).optInt("id"))selected=i;}
                     ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,names);
                     categorySpinner.setAdapter(adapter);if(names.length>0)categorySpinner.setSelection(selected);
                     if(existing!=null){titleInput.setText(existing.optString("title"));contentInput.setText(existing.optString("content"));importantCheck.setChecked(existing.optBoolean("important"));breakingCheck.setChecked(existing.optBoolean("breaking"));String st=existing.optString("status");statusSpinner.setSelection("publish".equals(st)?0:("pending".equals(st)?2:1));}
@@ -533,6 +533,18 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode,int resultCode,Intent data) {
         super.onActivityResult(requestCode,resultCode,data);
+        if(requestCode==PICK_MEDIA+1 && resultCode==RESULT_OK && data!=null && data.getData()!=null) {
+            Uri uri=data.getData();
+            io.execute(() -> {
+                try {
+                    uploadFile(uri);
+                    runOnUiThread(() -> {toast("فایل رسنیو ته پورته شو.");showMedia();});
+                } catch(Exception e) {
+                    runOnUiThread(() -> showError("فایل پورته نه شو",friendlyError(e)));
+                }
+            });
+            return;
+        }
         if(requestCode==PICK_MEDIA && resultCode==RESULT_OK && data!=null && data.getData()!=null) {
             selectedFile=data.getData();
             try{getContentResolver().takePersistableUriPermission(selectedFile,Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(Exception ignored){}
