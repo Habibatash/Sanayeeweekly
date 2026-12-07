@@ -20,12 +20,51 @@ function swav2_back($tab,$notice){wp_safe_redirect(swav2_url($tab,array('notice'
 function swav2_allowed($tab){$caps=array('home'=>'edit_posts','publish'=>'edit_posts','posts'=>'edit_posts','pages'=>'edit_pages','media'=>'upload_files','categories'=>'manage_categories');return current_user_can(isset($caps[$tab])?$caps[$tab]:'edit_posts');}
 function swav2_render(){
  if(!current_user_can('edit_posts'))wp_die('دې برخې ته د ننوتلو اجازه نه لرئ.','اجازه نشته',array('response'=>403));
- $tab=sanitize_key(wp_unslash($_GET['tab']??'home'));$tabs=array('home'=>'کورپاڼه','publish'=>'نوی خبر','posts'=>'خبرونه','pages'=>'پاڼې','media'=>'رسنۍ او فایلونه','categories'=>'کټګورۍ');if(!isset($tabs[$tab])||!swav2_allowed($tab))$tab='home';$u=wp_get_current_user();
- echo '<div class="swav2" dir="rtl"><style>'.swav2_css().'</style><header class="swav2-head"><div class="swav2-brand"><span class="swav2-logo">S</span><span><b>سنایي اونیز</b><small>د خپرونو مدیریتي مرکز</small></span></div><div class="swav2-user"><span class="swav2-avatar">'.esc_html(function_exists('mb_substr')?mb_substr(($u->display_name?:$u->user_login),0,1):substr(($u->display_name?:$u->user_login),0,1)).'</span><span><b>'.esc_html($u->display_name?:$u->user_login).'</b><small>مدیریتي حساب</small></span><a class="swav2-btn swav2-light swav2-sm" href="'.esc_url(wp_logout_url(wp_login_url())).'">وتل</a></div></header><nav class="swav2-nav">';
- $icons=array('home'=>'⌂','publish'=>'＋','posts'=>'▤','pages'=>'▣','media'=>'▧','categories'=>'◫');foreach($tabs as $k=>$label)if(swav2_allowed($k))echo '<a class="'.($tab===$k?'active':'').'" href="'.esc_url(swav2_url($k)).'"><span>'.esc_html($icons[$k]).'</span>'.esc_html($label).'</a>';
- echo '</nav><main class="swav2-main"><div class="swav2-page-title"><div><small>د ادارې برخه</small><h1>'.esc_html($tabs[$tab]).'</h1></div><time>'.esc_html(wp_date('j F Y')).'</time></div>';swav2_notice();
+ $tab=sanitize_key(wp_unslash($_GET['tab']??'home'));
+ $tabs=array('home'=>'کورپاڼه','publish'=>'نوی خبر','posts'=>'خبرونه','pages'=>'پاڼې','media'=>'رسنۍ او فایلونه','categories'=>'کټګورۍ');
+ if(!isset($tabs[$tab])||!swav2_allowed($tab))$tab='home';
+ $u=wp_get_current_user();
+ $initial=function_exists('mb_substr')?mb_substr(($u->display_name?:$u->user_login),0,1):substr(($u->display_name?:$u->user_login),0,1);
+ $logo_id=(int)get_theme_mod('custom_logo');
+ $logo=$logo_id?wp_get_attachment_image_url($logo_id,'thumbnail'):'';
+ $menu_items=array(
+  'home'=>array('کورپاڼه','⌂'),
+  'publish'=>array('نوی خبر','＋'),
+  'posts'=>array('خبرونه','▤'),
+  'pages'=>array('پاڼې','▣'),
+  'media'=>array('رسنۍ او فایلونه','▧'),
+  'categories'=>array('کټګورۍ','◫')
+ );
+ echo '<div class="swav2" dir="rtl"><style>'.swav2_css().'</style>';
+ echo '<div class="swav2-drawer-backdrop" data-swav2-backdrop aria-hidden="true"></div>';
+ echo '<aside class="swav2-drawer" id="swav2-drawer" aria-hidden="true">';
+ echo '<div class="swav2-drawer-head">';
+ if($logo)echo '<img class="swav2-drawer-logo" src="'.esc_url($logo).'" alt="سنایي اونیز">';
+ else echo '<span class="swav2-logo">S</span>';
+ echo '<div class="swav2-drawer-brand"><b>سنایي اونیز</b><small>د خپرونو مدیریتي مرکز</small></div>';
+ echo '<button type="button" class="swav2-drawer-close" data-swav2-close aria-label="مېنو بندول">×</button></div>';
+ echo '<div class="swav2-drawer-profile"><span class="swav2-avatar">'.esc_html($initial).'</span><span><b>'.esc_html($u->display_name?:$u->user_login).'</b><small>مدیریتي حساب</small></span></div>';
+ echo '<nav class="swav2-drawer-nav" aria-label="د مدیر مېنو">';
+ foreach($menu_items as $key=>$item){
+  if(!swav2_allowed($key))continue;
+  echo '<a class="'.($tab===$key?'active':'').'" href="'.esc_url(swav2_url($key)).'"><span class="swav2-menu-icon">'.esc_html($item[1]).'</span><span>'.esc_html($item[0]).'</span>'.($tab===$key?'<span class="swav2-menu-active" aria-hidden="true"></span>':'').'</a>';
+ }
+ echo '</nav><div class="swav2-drawer-foot">';
+ echo '<a href="'.esc_url(home_url('/')).'" target="_blank" rel="noopener"><span>↗</span> ویب‌سایټ لیدل</a>';
+ echo '<a class="swav2-logout" href="'.esc_url(wp_logout_url(wp_login_url())).'"><span>⇥</span> حساب څخه وتل</a>';
+ echo '</div></aside>';
+ echo '<header class="swav2-appbar">';
+ echo '<button type="button" class="swav2-menu-toggle" data-swav2-open aria-label="مېنو پرانیستل" aria-expanded="false" aria-controls="swav2-drawer"><span></span><span></span><span></span></button>';
+ if($logo)echo '<img class="swav2-appbar-logo" src="'.esc_url($logo).'" alt="">';
+ else echo '<span class="swav2-appbar-logo swav2-logo-letter">S</span>';
+ echo '<div class="swav2-appbar-brand"><b>سنایي اونیز</b><small>د خپرونو مدیریتي مرکز</small></div>';
+ echo '<span class="swav2-appbar-user" title="'.esc_attr($u->display_name?:$u->user_login).'">'.esc_html($initial).'</span>';
+ echo '</header>';
+ echo '<main class="swav2-main"><div class="swav2-page-title"><div><small>سنایي اونیز / مدیریت</small><h1>'.esc_html($tabs[$tab]).'</h1></div><time>'.esc_html(wp_date('j F Y')).'</time></div>';
+ swav2_notice();
  switch($tab){case 'publish':swav2_editor();break;case 'posts':swav2_content_list('post');break;case 'pages':swav2_content_list('page');break;case 'media':swav2_media();break;case 'categories':swav2_categories();break;default:swav2_home();}
- echo '</main><footer class="swav2-foot">ټول کارونه د سنایي اونیز له همدې اپ‌پاڼې ترسره کېږي؛ د زړې تورې پټې پر ځای ساده پښتو مېنو کارول کېږي.</footer></div>';
+ echo '</main></div>';
+ echo '<script>(function(){var root=document.querySelector(".swav2");if(!root)return;var drawer=root.querySelector(".swav2-drawer"),backdrop=root.querySelector("[data-swav2-backdrop]"),open=root.querySelector("[data-swav2-open]"),close=root.querySelector("[data-swav2-close]");function show(){drawer.classList.add("is-open");backdrop.classList.add("is-visible");drawer.setAttribute("aria-hidden","false");open.setAttribute("aria-expanded","true");document.body.classList.add("swav2-drawer-open");}function hide(){drawer.classList.remove("is-open");backdrop.classList.remove("is-visible");drawer.setAttribute("aria-hidden","true");open.setAttribute("aria-expanded","false");document.body.classList.remove("swav2-drawer-open");}open.addEventListener("click",show);close.addEventListener("click",hide);backdrop.addEventListener("click",hide);document.addEventListener("keydown",function(e){if(e.key==="Escape")hide();});drawer.querySelectorAll("a").forEach(function(a){a.addEventListener("click",hide);});})();</script>';
 }
 function swav2_notice(){
  $n=sanitize_key(wp_unslash($_GET['notice']??''));if(!$n)return;$m=array('saved'=>'بدلونونه خوندي شول.','published'=>'خبر خپور شو.','draft'=>'مسوده خوندي شوه.','deleted'=>'توکی حذف شو.','uploaded'=>'فایلونه پورته شول.','warning'=>'ځینې فایلونه پورته نه شول.','failed'=>'عملیات بشپړ نه شول؛ معلومات او د فایل اندازه وګورئ.');$class=in_array($n,array('saved','published','draft','deleted','uploaded'),true)?'ok':'warn';echo '<div class="swav2-notice '.$class.'">'.esc_html($m[$n]??'عملیات بشپړ شول.').'</div>';$errors=get_transient('swav2-errors-'.get_current_user_id());if(is_array($errors)&&$errors){echo '<ul class="swav2-notice warn">';foreach($errors as $e)echo '<li>'.esc_html($e).'</li>';echo '</ul>';delete_transient('swav2-errors-'.get_current_user_id());}
@@ -42,14 +81,16 @@ function swav2_news_section($title,$query){
  if(!$items&&isset($query['meta_key'])&&$query['meta_key']==='_sanayeeweekly_breaking')$items=get_posts(array('post_type'=>'post','post_status'=>'publish','posts_per_page'=>4,'meta_key'=>'_sanayeeweekly_featured','meta_value'=>'1','no_found_rows'=>true));
  if(!$items&&isset($query['meta_key'])&&$query['meta_key']==='_sanayeeweekly_views')$items=get_posts(array('post_type'=>'post','post_status'=>'publish','posts_per_page'=>4,'orderby'=>'comment_count','order'=>'DESC','no_found_rows'=>true));
  if(!$items)return;
- echo '<section class="swav2-panel"><div class="swav2-panel-title"><h2>'.esc_html($title).'</h2><a href="'.esc_url(swav2_url('posts')).'">ټول خبرونه</a></div><div class="swav2-news">';
+ echo '<section class="swav2-panel"><div class="swav2-panel-title"><h2>'.esc_html($title).'</h2><a href="'.esc_url(swav2_url('posts')).'">ټول خبرونه ←</a></div><div class="swav2-news">';
  foreach($items as $p){
   $date=function_exists('sanayeeweekly_post_date')?sanayeeweekly_post_date($p->ID):get_the_date('j M Y',$p);
-  echo '<article><div class="swav2-news-copy"><b>'.esc_html(get_the_title($p)).'</b><small>'.esc_html($date).'</small></div><div class="swav2-actions">';
+  $thumb=get_the_post_thumbnail($p->ID,'thumbnail',array('class'=>'swav2-news-thumb','loading'=>'lazy'));
+  if(!$thumb)$thumb='<span class="swav2-news-thumb swav2-news-no-thumb">S</span>';
+  $cats=get_the_category($p->ID);$category=$cats? $cats[0]->name:'خبرونه';
+  echo '<article><div class="swav2-news-image">'.$thumb.'</div><div class="swav2-news-copy"><span class="swav2-news-category">'.esc_html($category).'</span><b>'.esc_html(get_the_title($p)).'</b><small>'.esc_html($date).'</small></div><div class="swav2-actions">';
   echo '<a class="swav2-btn swav2-outline swav2-sm" href="'.esc_url(swav2_url('publish',array('edit'=>$p->ID))).'">سمون</a>';
-  if(current_user_can('delete_post',$p->ID)){
-   echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'" onsubmit="return confirm(\'دا خبر حذف شي؟\')"><input type="hidden" name="action" value="swav2_delete"><input type="hidden" name="post_id" value="'.esc_attr($p->ID).'">'.wp_nonce_field('swav2_delete_'.$p->ID,'sw_nonce',true,false).'<button type="submit" class="swav2-btn swav2-danger swav2-sm">حذف</button></form>';
-  }
+  if($p->post_status==='publish')echo '<a class="swav2-btn swav2-light swav2-sm" href="'.esc_url(get_permalink($p->ID)).'" target="_blank" rel="noopener">کتل</a>';
+  if(current_user_can('delete_post',$p->ID))echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'" onsubmit="return confirm(\'دا خبر حذف شي؟\')"><input type="hidden" name="action" value="swav2_delete"><input type="hidden" name="post_id" value="'.esc_attr($p->ID).'">'.wp_nonce_field('swav2_delete_'.$p->ID,'sw_nonce',true,false).'<button type="submit" class="swav2-btn swav2-danger swav2-sm">حذف</button></form>';
   echo '</div></article>';
  }
  echo '</div></section>';
@@ -177,5 +218,96 @@ function swav2_css(){return '
  .swav2-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
  .swav2-media-grid{grid-template-columns:1fr}
  .swav2-user .swav2-avatar{display:none}
+}
+
+/* Afghan Voice-inspired single-shell admin app with a right side drawer. */
+.swav2{max-width:100%;padding:0 0 24px;background:#f2f6fa;color:#17394b;min-height:100vh}
+.swav2-appbar{position:sticky;top:0;z-index:9000;display:flex;align-items:center;gap:11px;min-height:62px;padding:8px 15px;background:#fff;border-bottom:1px solid #e5edf1;box-shadow:0 2px 9px rgba(7,39,62,.05)}
+.swav2-menu-toggle{display:flex;flex:0 0 40px;width:40px;height:40px;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:0;border-radius:11px;background:#eef5f8;cursor:pointer}
+.swav2-menu-toggle span{display:block;width:19px;height:2px;border-radius:2px;background:#0b3b5a}
+.swav2-appbar-logo{width:38px;height:38px;flex:0 0 38px;object-fit:contain;border-radius:10px}
+.swav2-logo-letter{display:grid;place-items:center;background:#0b3b5a;color:#fff;font:900 20px Inter,Tahoma,sans-serif}
+.swav2-appbar-brand{min-width:0;flex:1}
+.swav2-appbar-brand b,.swav2-appbar-brand small{display:block}
+.swav2-appbar-brand b{font-size:15px;font-weight:900;color:#0b3b5a}
+.swav2-appbar-brand small{font-size:9px;color:#7c909e}
+.swav2-appbar-user{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:#e6f4f7;color:#075c7a;font-weight:900}
+.swav2-drawer-backdrop{position:fixed;inset:0;z-index:10000;background:rgba(3,18,31,.48);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.swav2-drawer-backdrop.is-visible{opacity:1;visibility:visible}
+.swav2-drawer{position:fixed;z-index:10001;inset-block:0;inset-inline-end:0;width:min(84vw,330px);height:100dvh;overflow-y:auto;display:flex;flex-direction:column;padding:18px 14px 16px;background:linear-gradient(165deg,#0b2f4f 0%,#123f68 58%,#0a3151 100%);color:#eaf4fa;box-shadow:-12px 0 35px rgba(1,20,35,.24);transform:translateX(110%);transition:transform .28s cubic-bezier(.2,.7,.2,1);overscroll-behavior:contain}
+.swav2-drawer.is-open{transform:translateX(0)}
+.swav2-drawer-head{display:flex;align-items:center;gap:10px;padding:4px 3px 18px;border-bottom:1px solid rgba(255,255,255,.16)}
+.swav2-drawer-logo{width:58px;height:58px;flex:0 0 58px;object-fit:contain;border:2px solid #fff;border-radius:12px;background:#fff}
+.swav2-drawer-head .swav2-logo{width:58px;height:58px;flex:0 0 58px;background:#fff;color:#0b3b5a;font-size:28px}
+.swav2-drawer-brand{min-width:0;flex:1}
+.swav2-drawer-brand b,.swav2-drawer-brand small{display:block}
+.swav2-drawer-brand b{font-size:17px;color:#fff;font-weight:900}
+.swav2-drawer-brand small{font-size:10px;color:#c1d6e4}
+.swav2-drawer-close{width:34px;height:34px;border:1px solid rgba(255,255,255,.2);border-radius:9px;background:rgba(255,255,255,.08);color:#fff;font-size:25px;line-height:1;cursor:pointer}
+.swav2-drawer-profile{display:flex;align-items:center;gap:12px;padding:17px 6px 19px;border-bottom:1px solid rgba(255,255,255,.14)}
+.swav2-drawer-profile .swav2-avatar{width:48px;height:48px;flex:0 0 48px;background:#fff;color:#0c3d60;font-size:18px}
+.swav2-drawer-profile b,.swav2-drawer-profile small{display:block}
+.swav2-drawer-profile b{font-size:14px;color:#fff}
+.swav2-drawer-profile small{font-size:10px;color:#c1d6e4}
+.swav2-drawer-nav{display:grid;gap:6px;padding:14px 0}
+.swav2-drawer-nav a{position:relative;display:flex;align-items:center;gap:13px;min-height:52px;padding:9px 12px;border-radius:12px;color:#e4eef6;text-decoration:none;font-size:14px;font-weight:700;transition:background .18s,color .18s}
+.swav2-drawer-nav a:hover,.swav2-drawer-nav a.active{background:rgba(255,255,255,.15);color:#fff}
+.swav2-drawer-nav a.active:after{content:"";position:absolute;inset-block:8px;inset-inline-start:0;width:4px;border-radius:5px;background:#e2b253}
+.swav2-menu-icon{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border:1px solid rgba(255,255,255,.22);border-radius:9px;font:700 19px Inter,Tahoma,sans-serif;color:#d9eaf3}
+.swav2-menu-active{margin-inline-start:auto;width:7px;height:7px;border-radius:50%;background:#efbd62}
+.swav2-drawer-foot{display:grid;gap:4px;margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.14)}
+.swav2-drawer-foot a{display:flex;align-items:center;gap:12px;padding:10px 12px;color:#dceaf2;text-decoration:none;font-size:12px}
+.swav2-drawer-foot a span{font-size:18px}
+.swav2-drawer-foot .swav2-logout{color:#ffd4ce}
+body.swav2-drawer-open{overflow:hidden!important}
+.swav2-main{width:100%;max-width:1080px;min-height:70vh;margin:0 auto;padding:13px 12px 26px}
+.swav2-page-title{margin:8px 3px 14px;align-items:center}
+.swav2-page-title small{font-size:9px;letter-spacing:0}
+.swav2-page-title h1{font-size:20px;color:#103b59}
+.swav2-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.swav2-stats>div{position:relative;min-height:77px;padding:13px 15px 12px 50px;border-radius:14px;box-shadow:0 3px 12px rgba(12,53,76,.04)}
+.swav2-stats>div:after{content:"▣";position:absolute;inset-inline-end:12px;top:17px;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#e6f3f7;color:#0c6482;font-size:14px}
+.swav2-stats b{font-size:22px;color:#0d4567}
+.swav2-stats small{font-size:10px}
+.swav2-panel{padding:14px;margin:12px 0;border-radius:15px;box-shadow:0 5px 18px rgba(7,51,72,.055)}
+.swav2-panel-title h2,.swav2-panel h2{font-size:15px;color:#17394b}
+.swav2-quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.swav2-quick a{display:grid;grid-template-columns:32px 1fr;align-items:center;gap:2px 8px;min-height:62px;padding:10px 11px;border-radius:13px;background:#fff}
+.swav2-quick a>span{grid-row:span 2;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#e8f4f7;font-size:19px}
+.swav2-quick b{font-size:11px}
+.swav2-quick small{font-size:9px}
+.swav2-news{display:grid;gap:9px}
+.swav2-news article{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px 10px;align-items:center;padding:9px;border:1px solid #e7eff3;border-radius:12px;background:#fff}
+.swav2-news-image{grid-row:span 2;width:88px;height:82px;overflow:hidden;border-radius:9px;background:#edf5f7}
+.swav2-news-thumb{display:block;width:100%;height:100%;object-fit:cover}
+.swav2-news-no-thumb{display:grid;place-items:center;color:#0b5472;background:linear-gradient(140deg,#e9f5f7,#cfe5ec);font:900 24px Inter,sans-serif}
+.swav2-news-copy{min-width:0;display:grid;gap:3px}
+.swav2-news-category{width:max-content;max-width:100%;padding:2px 7px;border-radius:20px;background:#e8f4f7;color:#08708d;font-size:8px}
+.swav2-news-copy b{font-size:11px;line-height:1.7;color:#17394b}
+.swav2-news-copy small{font-size:9px;color:#82939d}
+.swav2-news .swav2-actions{grid-column:2;display:flex;flex-wrap:wrap;gap:5px}
+.swav2-news .swav2-actions form{display:inline-flex}
+.swav2-news .swav2-btn{min-height:29px;padding:4px 9px;font-size:9px}
+.swav2-media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.swav2-media-card{border-radius:13px}
+.swav2-media-card .swav2-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.swav2-media-card .swav2-actions form{display:flex;grid-column:1/-1}
+.swav2-media-card .swav2-actions form button{width:100%}
+.swav2-table-scroll{overflow:visible}
+.swav2-table{min-width:0}
+.swav2-table th,.swav2-table td{font-size:11px}
+.swav2-notice{font-size:11px}
+.swav2-foot{display:none}
+@media(max-width:420px){
+ .swav2-appbar{min-height:56px;padding:7px 10px}
+ .swav2-main{padding:10px 8px 22px}
+ .swav2-stats{gap:7px}
+ .swav2-stats>div{padding:11px 12px 10px 43px;min-height:69px}
+ .swav2-stats>div:after{width:25px;height:25px;inset-inline-end:9px;top:13px}
+ .swav2-stats b{font-size:19px}
+ .swav2-news article{grid-template-columns:76px minmax(0,1fr);gap:7px}
+ .swav2-news-image{width:76px;height:80px}
+ .swav2-news .swav2-actions{gap:4px}
+ .swav2-news .swav2-btn{padding:4px 7px}
 }
 ';}
