@@ -51,6 +51,25 @@ function sanayeeweekly_theme_init_script() {
 }
 add_action('wp_head','sanayeeweekly_theme_init_script',1);
 
+/**
+ * Maintain a lightweight popularity count for the homepage trending section.
+ * A browser counts once per story within a six-hour window.
+ */
+function sanayeeweekly_count_single_story_view() {
+    if (!is_singular('post') || is_admin() || is_preview()) return;
+    $post_id = get_queried_object_id();
+    if (!$post_id) return;
+    $cookie = 'sw_story_seen_' . $post_id;
+    if (isset($_COOKIE[$cookie])) return;
+    $views = (int) get_post_meta($post_id, '_sanayeeweekly_views', true);
+    update_post_meta($post_id, '_sanayeeweekly_views', $views + 1);
+    if (!headers_sent()) {
+        setcookie($cookie, '1', time() + 6 * HOUR_IN_SECONDS, COOKIEPATH ? COOKIEPATH : '/', COOKIE_DOMAIN, is_ssl(), true);
+    }
+}
+add_action('template_redirect', 'sanayeeweekly_count_single_story_view', 20);
+
+
 function sanayeeweekly_ensure_category($slug,$name,$parent_id=0) {
     $term=get_term_by('slug',$slug,'category');
     if(!$term){$created=wp_insert_term($name,'category',array('slug'=>$slug,'parent'=>absint($parent_id)));if(is_wp_error($created))return 0;return (int)$created['term_id'];}

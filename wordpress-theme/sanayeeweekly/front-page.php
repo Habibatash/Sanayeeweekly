@@ -31,7 +31,10 @@ $featured_id = 0;
 <?php endif; endforeach; ?>
 </nav>
 <?php
+sanayeeweekly_home_meta_section('ګرم خبرونه','_sanayeeweekly_breaking',4,'1');
+sanayeeweekly_home_meta_section('ټرېنډ او ډېر لوستل شوي','_sanayeeweekly_views',4);
 sanayeeweekly_home_section('افغانستان','afghanistan',6);
+
 sanayeeweekly_home_section('سیمه','region',4);
 sanayeeweekly_home_section('نړۍ','world',4);
 sanayeeweekly_home_section('سیاست','politics',4);

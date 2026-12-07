@@ -113,3 +113,21 @@ footer.site{margin-top:45px;background:#073954;color:#eef6f1;padding:34px 0 18px
  .theme-toggle{width:29px;height:29px}
 }
 @media(max-width:420px){.today-date{font-size:10px;max-width:140px}.language-trigger{font-size:11px;padding-inline:7px}}
+
+
+/* Sanayeeweekly media-type labels and editorial homepage ranking sections */
+.card .thumb{position:relative}
+.card-media-badges{position:absolute;top:10px;inset-inline-start:10px;display:flex;gap:5px;z-index:2}
+.media-badge{display:inline-flex;align-items:center;justify-content:center;padding:4px 9px;border-radius:30px;background:rgba(7,53,78,.9);color:#fff;font-size:10px;font-weight:800;line-height:1.4;box-shadow:0 2px 9px rgba(0,0,0,.15)}
+.media-badge.video{background:#146da4}.media-badge.pdf{background:#b43f42}.media-badge.image{background:#18795c}
+.ranking-section{padding:17px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(120deg,#fff,#f5fbfc);box-shadow:var(--shadow)}
+.ranking-section .section-title{margin-bottom:13px}
+.ranking-section .section-title h2{display:flex;align-items:center;gap:9px}
+.ranking-section .section-mark{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#e3f4f7;color:#087d9a}
+.ranking-section .grid{gap:13px}
+.card .pdf-link{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:620px){
+ .ranking-section{padding:11px;margin-inline:auto}
+ .ranking-section .grid{gap:9px}
+ .media-badge{font-size:9px;padding:3px 7px}
+}

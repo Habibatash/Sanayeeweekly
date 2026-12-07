@@ -199,16 +199,64 @@ function sanayeeweekly_time_ago($post_id = null) {
     if ($diff < 604800) return (int) floor($diff / 86400) . ' ' . sanayeeweekly_t('ورځې مخکې');
     return get_the_date('j F Y', $post_id);
 }
+function sanayeeweekly_card_media_badges($post_id) {
+    $badges = array();
+    $video = (string) get_post_meta($post_id, '_sanayeeweekly_video', true);
+    $media_ids = get_post_meta($post_id, '_sanayeeweekly_app_media_ids', true);
+    if ($video !== '') $badges[] = array('ویډیو', 'video');
+    $pdf_id = absint(get_post_meta($post_id, '_sanayeeweekly_weekly_pdf_id', true));
+    if ($pdf_id) $badges[] = array('PDF', 'pdf');
+    if (is_array($media_ids)) {
+        foreach ($media_ids as $media_id) {
+            $mime = (string) get_post_mime_type(absint($media_id));
+            if (strpos($mime, 'video/') === 0 && !in_array(array('ویډیو','video'), $badges, true)) $badges[] = array('ویډیو','video');
+            elseif ($mime === 'application/pdf' && !in_array(array('PDF','pdf'), $badges, true)) $badges[] = array('PDF','pdf');
+        }
+    }
+    if (!$badges && has_post_thumbnail($post_id)) $badges[] = array('انځور','image');
+    if (!$badges) return '';
+    $html = '<span class="card-media-badges">';
+    foreach ($badges as $badge) $html .= '<span class="media-badge ' . esc_attr($badge[1]) . '">' . esc_html($badge[0]) . '</span>';
+    return $html . '</span>';
+}
 function sanayeeweekly_render_card($post_id, $class = '', $show_cat = true) {
     $pdf_id = absint(get_post_meta($post_id, '_sanayeeweekly_weekly_pdf_id', true));
     $pdf = $pdf_id ? wp_get_attachment_url($pdf_id) : '';
     echo '<article class="card ' . esc_attr($class) . '">';
-    echo '<a class="thumb" href="' . esc_url(get_permalink($post_id)) . '">' . sanayeeweekly_thumb_html($post_id, 'sanayeeweekly-card') . '</a>';
+    echo '<a class="thumb" href="' . esc_url(get_permalink($post_id)) . '">' . sanayeeweekly_thumb_html($post_id, 'sanayeeweekly-card') . sanayeeweekly_card_media_badges($post_id) . '</a>';
     if ($show_cat) echo '<div class="cat">' . sanayeeweekly_post_category($post_id) . '</div>';
     echo '<h3><a href="' . esc_url(get_permalink($post_id)) . '">' . esc_html(get_the_title($post_id)) . '</a></h3>';
     echo '<small>' . esc_html(sanayeeweekly_author_name($post_id)) . ' · ' . esc_html(sanayeeweekly_time_ago($post_id)) . '</small>';
-    if ($pdf) echo '<p><a class="pdf-link" target="_blank" rel="noopener" href="' . esc_url($pdf) . '">📄 ' . esc_html(sanayeeweekly_t('د اوونیزې PDF ولولئ / ښکته کړئ')) . '</a></p>';
+    if ($pdf) echo '<p><a class="pdf-link" href="' . esc_url($pdf) . '" download>📄 ' . esc_html(sanayeeweekly_t('د اوونیزې PDF ښکته کړئ')) . '</a></p>';
     echo '</article>';
+}
+function sanayeeweekly_home_meta_section($title, $meta_key, $count = 4, $meta_value = '1') {
+    $args = array('post_type'=>'post','post_status'=>'publish','posts_per_page'=>absint($count),'ignore_sticky_posts'=>true,'no_found_rows'=>true);
+    if ($meta_key === '_sanayeeweekly_views') {
+        $args['meta_query'] = array(array('key'=>'_sanayeeweekly_views','compare'=>'EXISTS'));
+        $args['meta_key'] = '_sanayeeweekly_views';
+        $args['orderby'] = 'meta_value_num';
+        $args['order'] = 'DESC';
+    } else {
+        $args['meta_key'] = $meta_key;
+        $args['meta_value'] = $meta_value;
+        $args['orderby'] = 'date';
+        $args['order'] = 'DESC';
+    }
+    $q = new WP_Query($args);
+    if (!$q->have_posts() && $meta_key === '_sanayeeweekly_breaking') {
+        wp_reset_postdata();
+        $q = new WP_Query(array('post_type'=>'post','post_status'=>'publish','posts_per_page'=>absint($count),'meta_key'=>'_sanayeeweekly_featured','meta_value'=>'1','ignore_sticky_posts'=>true,'no_found_rows'=>true));
+    }
+    if (!$q->have_posts() && $meta_key === '_sanayeeweekly_views') {
+        wp_reset_postdata();
+        $q = new WP_Query(array('post_type'=>'post','post_status'=>'publish','posts_per_page'=>absint($count),'orderby'=>'comment_count','order'=>'DESC','ignore_sticky_posts'=>true,'no_found_rows'=>true));
+    }
+    if (!$q->have_posts()) { wp_reset_postdata(); return; }
+    echo '<section class="section ranking-section"><div class="section-title"><h2>' . esc_html(sanayeeweekly_t($title)) . '</h2><span class="section-mark" aria-hidden="true">✦</span></div><div class="grid">';
+    while ($q->have_posts()) { $q->the_post(); sanayeeweekly_render_card(get_the_ID()); }
+    echo '</div></section>';
+    wp_reset_postdata();
 }
 function sanayeeweekly_render_row($post_id) { sanayeeweekly_render_card($post_id, 'row-card', true); }
 function sanayeeweekly_home_section($title, $slug, $count = 4, $layout = 'g3') {

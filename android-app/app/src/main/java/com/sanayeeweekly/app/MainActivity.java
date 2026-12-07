@@ -1,12 +1,14 @@
 package com.sanayeeweekly.app;
 
 import android.app.Activity;
+import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Environment;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,6 +20,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.URLUtil;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
@@ -118,6 +121,13 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 return openExternalIfNeeded(Uri.parse(url));
             }
+
+            @Override public void onReceivedError(WebView view, android.webkit.WebResourceRequest request,
+                    android.webkit.WebResourceError error) {
+                if (request.isForMainFrame()) {
+                    Toast.makeText(MainActivity.this, "پاڼه نه پرانیستل کېږي. انټرنېټ وګورئ او بیا هڅه وکړئ.", Toast.LENGTH_LONG).show();
+                }
+            }
         });
 
         webView.setWebChromeClient(new WebChromeClient() {
@@ -143,12 +153,7 @@ public class MainActivity extends Activity {
         });
 
         webView.setDownloadListener((url, userAgent, disposition, mimeType, contentLength) -> {
-            try {
-                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                startActivity(intent);
-            } catch (ActivityNotFoundException e) {
-                Toast.makeText(this, "د فایل د ښکته کولو اپ نشته.", Toast.LENGTH_LONG).show();
-            }
+            downloadFile(url, userAgent, disposition, mimeType);
         });
 
         // The app always opens the WordPress administration area, not the public news homepage.
@@ -243,18 +248,46 @@ public class MainActivity extends Activity {
     }
 
     private boolean openExternalIfNeeded(Uri uri) {
-        String host = uri.getHost() == null ? "" : uri.getHost();
-        String ownHost = Uri.parse(siteRoot()).getHost();
-        if ("https".equalsIgnoreCase(uri.getScheme())
-                && ownHost != null && ownHost.equalsIgnoreCase(host)) {
-            return false;
-        }
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(java.util.Locale.ROOT);
+        // Keep all normal web links (including media/CDN redirects) inside the app WebView.
+        // Opening them in an external app was the cause of the "no app to open link" message.
+        if ("https".equals(scheme) || "http".equals(scheme)) return false;
+
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            if ("tel".equals(scheme)) {
+                startActivity(new Intent(Intent.ACTION_DIAL, uri));
+            } else if ("mailto".equals(scheme)) {
+                startActivity(new Intent(Intent.ACTION_SENDTO, uri));
+            } else {
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            }
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "د لینک د پرانیستلو اپ نشته.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "د دې ځانګړي لینک لپاره اپ نه شته.", Toast.LENGTH_SHORT).show();
         }
         return true;
+    }
+
+    private void downloadFile(String url, String userAgent, String contentDisposition, String mimeType) {
+        try {
+            DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            if (manager == null) throw new IllegalStateException("Download service unavailable");
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+            request.setTitle(URLUtil.guessFileName(url, contentDisposition, mimeType));
+            request.setDescription("Sanayeeweekly — د فایل ښکته کول");
+            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setAllowedOverMetered(true);
+            request.setAllowedOverRoaming(true);
+            if (mimeType != null && !mimeType.isEmpty()) request.setMimeType(mimeType);
+            if (userAgent != null && !userAgent.isEmpty()) request.addRequestHeader("User-Agent", userAgent);
+            String cookie = CookieManager.getInstance().getCookie(url);
+            if (cookie != null && !cookie.isEmpty()) request.addRequestHeader("Cookie", cookie);
+            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,
+                    URLUtil.guessFileName(url, contentDisposition, mimeType));
+            manager.enqueue(request);
+            Toast.makeText(this, "فایل ښکته کېږي؛ د موبایل په Downloads کې به یې ومومئ.", Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "فایل ښکته نه شو. لینک بیا پرانیزئ.", Toast.LENGTH_LONG).show();
+        }
     }
 
     private int dp(int n) {
