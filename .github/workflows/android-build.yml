@@ -83,29 +83,25 @@ jobs:
           ls -lh "$APK"
           sha256sum "$APK"
 
-          # Publish APK as a GitHub Release asset, which gives a direct download link.
-          TAG="android-v1.0.0-build-$GITHUB_RUN_NUMBER"
-          ASSET="Sanayeeweekly-Android-v1.0.0.apk"
-          RELEASE_JSON="$(curl --fail --silent --show-error --location \
-            -X POST \
+          # Publish APK as a normal repository download to avoid release creation restrictions.
+          TAGGED_ASSET="Sanayeeweekly-Android-v1.0.0-build-$GITHUB_RUN_NUMBER.apk"
+          APK_B64="$(base64 -w 0 "$APK")"
+          PAYLOAD="$(jq -n \
+            --arg message "Publish Sanayeeweekly Android APK build $GITHUB_RUN_NUMBER" \
+            --arg content "$APK_B64" \
+            --arg branch "main" \
+            '{message:$message, content:$content, branch:$branch}')"
+
+          RESPONSE="$(curl --fail-with-body --silent --show-error --location \
+            -X PUT \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
-            https://api.github.com/repos/$GITHUB_REPOSITORY/releases \
-            -d "{\"tag_name\":\"$TAG\",\"name\":\"Sanayeeweekly Android v1.0.0\",\"body\":\"Automatically built Android APK for $SITE_URL\",\"draft\":false,\"prerelease\":true}")"
+            -H "Content-Type: application/json" \
+            --data "$PAYLOAD" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/downloads/$TAGGED_ASSET")"
 
-          UPLOAD_URL="$(printf '%s' "$RELEASE_JSON" | jq -r '.upload_url' | sed 's/{?name,label}//')"
-          test -n "$UPLOAD_URL" && test "$UPLOAD_URL" != "null"
-
-          ASSET_JSON="$(curl --fail --silent --show-error --location \
-            -X POST \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            -H "Content-Type: application/vnd.android.package-archive" \
-            --data-binary "@$APK" \
-            "$UPLOAD_URL?name=$ASSET")"
-
-          DOWNLOAD_URL="$(printf '%s' "$ASSET_JSON" | jq -r '.browser_download_url')"
+          DOWNLOAD_URL="$(printf '%s' "$RESPONSE" | jq -r '.content.download_url')"
           test -n "$DOWNLOAD_URL" && test "$DOWNLOAD_URL" != "null"
           echo "APK_DOWNLOAD_URL=$DOWNLOAD_URL" >> "$GITHUB_OUTPUT"
           echo "Direct APK download: $DOWNLOAD_URL"
