@@ -4,7 +4,7 @@
  * @package Sanayeeweekly
  */
 if (!defined('ABSPATH')) { exit; }
-define('SANAYEEWEEKLY_VERSION', '2.9.0');
+define('SANAYEEWEEKLY_VERSION', '3.0.0');
 require_once get_template_directory() . '/inc/helpers.php';
 require_once get_template_directory() . '/inc/admin.php';
 require_once get_template_directory() . '/inc/pwa.php';
@@ -79,7 +79,7 @@ function sanayeeweekly_ensure_category($slug,$name,$parent_id=0) {
 function sanayeeweekly_seed_categories() {
     $groups=array(
         'news'=>array('name'=>'خبرونه','children'=>array('afghanistan'=>'افغانستان','region'=>'سیمه','world'=>'نړۍ')),
-        'sections'=>array('name'=>'نورې برخې','children'=>array('politics'=>'سیاست','economy'=>'سوداګرۍ او اقتصاد','health'=>'روغتیا','reconstruction'=>'بیارغونه او پراختیا','culture'=>'اسلام او کلتور','sports'=>'لوبې','technology'=>'ټکنالوژي','occupation-two-decades'=>'د اشغال دوه لسیزې')),
+        'sections'=>array('name'=>'نورې برخې','children'=>array('politics'=>'سیاست','economy'=>'سوداګرۍ او اقتصاد','security'=>'امنیت','society'=>'ټولنه','health'=>'روغتیا','education'=>'ښوونه او روزنه','reconstruction'=>'بیارغونه او پراختیا','culture'=>'اسلام او کلتور','sports'=>'لوبې','technology'=>'ټکنالوژي','occupation-two-decades'=>'د اشغال دوه لسیزې')),
         'analysis-hub'=>array('name'=>'تحلیل او راپورونه','children'=>array('analysis'=>'تبصرې او تحلیلونه','reports'=>'راپورونه','articles'=>'مقالات','editorials'=>'سرمقاله')),
         'publications'=>array('name'=>'خپرونې','children'=>array('radio'=>'راډیويي خپرونې','video'=>'ویډیوګانې','documentaries'=>'مستند فلمونه','photos'=>'عکسونه','weekly'=>'سنایي اونیز'))
     );
@@ -93,7 +93,7 @@ function sanayeeweekly_activate_theme() {
 }
 add_action('after_switch_theme','sanayeeweekly_activate_theme');
 function sanayeeweekly_maybe_seed_categories() {
-    if(get_option('sanayeeweekly_cats_seeded')!=='3'&&current_user_can('manage_categories')){sanayeeweekly_seed_categories();update_option('sanayeeweekly_cats_seeded','3',false);}
+    if(get_option('sanayeeweekly_cats_seeded')!=='4'&&current_user_can('manage_categories')){sanayeeweekly_seed_categories();update_option('sanayeeweekly_cats_seeded','4',false);}
 }
 add_action('admin_init','sanayeeweekly_maybe_seed_categories');
 
