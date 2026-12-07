@@ -3,7 +3,7 @@ Theme Name: Sanayeeweekly
 Theme URI: https://sanayeeweekly.wuaze.com/
 Author: Sanayeeweekly
 Description: د Sanayeeweekly لپاره مسلکي څوژبی RTL خبري قالب؛ د اوونیزې PDF اپلوډ او PWA ملاتړ.
-Version: 3.1.0
+Version: 3.2.0
 Requires at least: 6.0
 Tested up to: 7.1.5
 Requires PHP: 7.4
@@ -255,3 +255,44 @@ footer.site{margin-top:45px;background:#073954;color:#eef6f1;padding:34px 0 18px
 .sanayeeweekly-gtranslate .gt-selected .gt-current-lang{padding:5px 9px!important}
 .sanayeeweekly-gtranslate .gt_options{max-height:65vh!important;overflow-y:auto!important;z-index:10020!important}
 @media(max-width:900px){.sanayeeweekly-gtranslate{gap:4px}.sanayeeweekly-gtranslate .gt_float_switcher{max-width:170px}.sanayeeweekly-gtranslate .gt-selected .gt-current-lang{padding:4px 6px!important;font-size:11px}}
+
+
+/* Sanayeeweekly 3.2: prevent page-wide horizontal overflow without disabling inner carousels. */
+html,body{max-width:100%;overflow-x:clip}
+body{width:100%;min-width:0}
+#page,.site,.site-header,.navbar,.ticker,.home-content,.wrap,.brand-lockup,.nav-wrap,
+.hero,.hero-main,.hero-story,.hero-caption,.latest,.section,.ranking-section,.grid,.card,
+.footer-columns,.footer-simple,footer.site,main,article,aside{min-width:0;max-width:100%;box-sizing:border-box}
+img,video,iframe,embed,object{max-width:100%}
+.hero,.grid{width:100%}
+.grid>*{min-width:0}
+.hero-image,.hero-image img{max-width:100%;min-width:0}
+.quick-categories{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.ticker-track{max-width:100%;overscroll-behavior-x:contain}
+.footer-simple{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:5px}
+.footer-simple strong{font-size:19px;color:#fff}
+.footer-simple span{font-size:11px;color:#c7dbe3}
+footer.site .footer-simple{padding-bottom:6px}
+@media(min-width:901px){
+ .nav-wrap{display:flex!important;align-items:center;gap:14px}
+ .main-nav{display:block!important;position:static!important;flex:1 1 auto!important;min-width:0!important;overflow:visible!important}
+ .main-nav .menu{display:flex!important;align-items:center;flex-wrap:wrap!important;gap:2px!important}
+ .main-nav .menu>li{display:flex!important;align-items:center}
+ .main-nav .menu>li>a{min-height:48px;padding:7px 10px;font-size:13px}
+ .main-nav .sub-menu{display:none;position:absolute}
+ .main-nav .menu-item-has-children:hover>.sub-menu,
+ .main-nav .menu-item-has-children:focus-within>.sub-menu,
+ .main-nav .menu-item-has-children.is-submenu-open>.sub-menu{display:block}
+ .burger,.nav-head,.nav-close,.mobile-nav-tools,.menu-backdrop{display:none!important}
+ .search-mini{flex:0 0 190px;max-width:190px;min-width:140px}
+}
+@media(max-width:900px){
+ .hero,.hero-main,.hero-story,.latest,.section,.ranking-section,.grid,.card{width:100%;max-width:100%;min-width:0}
+ .hero{grid-template-columns:minmax(0,1fr)}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .latest-item{min-width:0;overflow-wrap:anywhere}
+ .latest-copy{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:420px){
+ .footer-simple{align-items:flex-start;flex-direction:column}
+}
