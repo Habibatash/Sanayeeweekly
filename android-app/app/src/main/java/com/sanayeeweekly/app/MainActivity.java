@@ -344,6 +344,13 @@ public class MainActivity extends Activity {
         loading(true);
         io.execute(() -> {
             try {
+                JSONObject diagnostics=api("GET","/wp-json/sanayeeweekly-native/v1/diagnostics",null);
+                if (!diagnostics.optBoolean("authenticated",false)) throw new Exception("WordPress ستا د کارن ننوتل ونه پېژندل.");
+                if (!diagnostics.optBoolean("can_manage",false)) {
+                    JSONArray roles=diagnostics.optJSONArray("roles");
+                    String roleText=roles==null?"نامعلوم":roles.toString();
+                    throw new Exception("ستا حساب پېژندل شوی، خو د خبرونو د مدیریت اجازه نه لري. ستا رول: "+roleText+". د WordPress له All Users څخه Administrator رول وټاکه.");
+                }
                 JSONObject me=api("GET","/wp-json/sanayeeweekly-native/v1/me",null);
                 runOnUiThread(() -> {loading(false);toast("ښه راغلاست، "+me.optString("name",u));navigate("home");});
             } catch(Exception e) {
@@ -702,6 +709,7 @@ public class MainActivity extends Activity {
             connection.setReadTimeout(30000);
             connection.setRequestProperty("Accept","application/json");
             connection.setRequestProperty("Authorization",authorization());
+            connection.setRequestProperty("X-Sanayeeweekly-Authorization",authorization());
             if(body!=null){
                 connection.setDoOutput(true);
                 connection.setRequestProperty("Content-Type","application/json; charset=UTF-8");
@@ -736,6 +744,7 @@ public class MainActivity extends Activity {
             conn.setConnectTimeout(30000);conn.setReadTimeout(60000);
             conn.setRequestMethod("POST");conn.setDoOutput(true);
             conn.setRequestProperty("Authorization",authorization());
+            conn.setRequestProperty("X-Sanayeeweekly-Authorization",authorization());
             conn.setRequestProperty("Accept","application/json");
             conn.setRequestProperty("Content-Type","multipart/form-data; boundary="+boundary);
             String name=queryFileName(uri);
@@ -768,8 +777,8 @@ public class MainActivity extends Activity {
 
     private String friendlyError(Exception e){
         String m=e.getMessage()==null?"ناڅرګنده تېروتنه":e.getMessage();
-        if(m.contains("401")||m.toLowerCase(Locale.ROOT).contains("unauthorized"))return "د ننوتلو معلومات ناسم دي. د WordPress Application Password وکاروئ.";
-        if(m.contains("403")||m.toLowerCase(Locale.ROOT).contains("forbidden"))return "ستا حساب د دې کار اجازه نه لري.";
+        if(m.contains("401")||m.toLowerCase(Locale.ROOT).contains("unauthorized")||m.contains("کارن ونه پېژندل"))return "WordPress ستا د کارن ننوتل ونه پېژندل. Username او Application Password بیا وګوره؛ عادي حسابي پاسورډ مه کاروه.";
+        if(m.contains("403")||m.toLowerCase(Locale.ROOT).contains("forbidden")||m.contains("صلاحیت نه لري"))return m;
         if(m.contains("UnknownHost")||m.contains("Unable to resolve"))return "انټرنېټ یا د وېب‌سایټ پته وڅېړئ.";
         if(m.contains("502")||m.contains("Gateway"))return "سرور موقتي ځواب نه ورکوي؛ لږ وروسته هڅه وکړئ.";
         return m;
