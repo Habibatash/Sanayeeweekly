@@ -4,7 +4,7 @@
  * @package Sanayeeweekly
  */
 if (!defined('ABSPATH')) { exit; }
-define('SANAYEEWEEKLY_VERSION', '2.7.0');
+define('SANAYEEWEEKLY_VERSION', '2.8.0');
 require_once get_template_directory() . '/inc/helpers.php';
 require_once get_template_directory() . '/inc/admin.php';
 require_once get_template_directory() . '/inc/pwa.php';
@@ -81,7 +81,7 @@ function sanayeeweekly_seed_categories() {
         'news'=>array('name'=>'خبرونه','children'=>array('afghanistan'=>'افغانستان','region'=>'سیمه','world'=>'نړۍ')),
         'sections'=>array('name'=>'نورې برخې','children'=>array('politics'=>'سیاست','economy'=>'سوداګرۍ او اقتصاد','health'=>'روغتیا','reconstruction'=>'بیارغونه او پراختیا','culture'=>'اسلام او کلتور','sports'=>'لوبې','technology'=>'ټکنالوژي','occupation-two-decades'=>'د اشغال دوه لسیزې')),
         'analysis-hub'=>array('name'=>'تحلیل او راپورونه','children'=>array('analysis'=>'تبصرې او تحلیلونه','reports'=>'راپورونه','articles'=>'مقالات','editorials'=>'سرمقاله')),
-        'publications'=>array('name'=>'خپرونې','children'=>array('radio'=>'راډیويي خپرونې','video'=>'ویډیوګانې','documentaries'=>'مستند فلمونه','photos'=>'عکسونه','weekly'=>'اوونیزه'))
+        'publications'=>array('name'=>'خپرونې','children'=>array('radio'=>'راډیويي خپرونې','video'=>'ویډیوګانې','documentaries'=>'مستند فلمونه','photos'=>'عکسونه','weekly'=>'سنایي اونیز'))
     );
     foreach($groups as $parent_slug=>$group){$parent_id=sanayeeweekly_ensure_category($parent_slug,$group['name'],0);foreach($group['children'] as $slug=>$name)sanayeeweekly_ensure_category($slug,$name,$parent_id);}
 }
@@ -96,6 +96,28 @@ function sanayeeweekly_maybe_seed_categories() {
     if(get_option('sanayeeweekly_cats_seeded')!=='3'&&current_user_can('manage_categories')){sanayeeweekly_seed_categories();update_option('sanayeeweekly_cats_seeded','3',false);}
 }
 add_action('admin_init','sanayeeweekly_maybe_seed_categories');
+
+/**
+ * Give the weekly category its final Sanayee Weekly label in every Polylang language.
+ * The slug remains "weekly" so existing posts, PDF uploads and links are preserved.
+ */
+function sanayeeweekly_rename_weekly_category() {
+    if (get_option('sanayeeweekly_weekly_label_version') === '1') return;
+    $term = get_term_by('slug', 'weekly', 'category');
+    if ($term && !is_wp_error($term)) {
+        $names = array('ps'=>'سنایي اونیز','fa'=>'هفته‌نامه سنایی','en'=>'Sanayee Weekly','ar'=>'الأسبوعية السنائية');
+        if (function_exists('pll_get_term')) {
+            foreach ($names as $language=>$name) {
+                $translated_id = pll_get_term($term->term_id, $language);
+                if ($translated_id) wp_update_term((int)$translated_id, 'category', array('name'=>$name));
+            }
+        } else {
+            wp_update_term($term->term_id, 'category', array('name'=>'سنایي اونیز'));
+        }
+    }
+    update_option('sanayeeweekly_weekly_label_version', '1', false);
+}
+add_action('init', 'sanayeeweekly_rename_weekly_category', 30);
 
 
 /** Keep the WordPress toolbar off the public front-end, without changing wp-admin. */
