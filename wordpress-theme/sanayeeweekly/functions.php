@@ -4,7 +4,7 @@
  * @package Sanayeeweekly
  */
 if (!defined('ABSPATH')) { exit; }
-define('SANAYEEWEEKLY_VERSION', '2.8.0');
+define('SANAYEEWEEKLY_VERSION', '2.9.0');
 require_once get_template_directory() . '/inc/helpers.php';
 require_once get_template_directory() . '/inc/admin.php';
 require_once get_template_directory() . '/inc/pwa.php';
