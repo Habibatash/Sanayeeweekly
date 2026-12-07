@@ -4,7 +4,7 @@
  * @package Sanayeeweekly
  */
 if (!defined('ABSPATH')) { exit; }
-define('SANAYEEWEEKLY_VERSION', '3.1.0');
+define('SANAYEEWEEKLY_VERSION', '3.2.0');
 require_once get_template_directory() . '/inc/helpers.php';
 require_once get_template_directory() . '/inc/admin.php';
 require_once get_template_directory() . '/inc/pwa.php';
@@ -94,8 +94,35 @@ function sanayeeweekly_activate_theme() {
 add_action('after_switch_theme','sanayeeweekly_activate_theme');
 function sanayeeweekly_maybe_seed_categories() {
     if(get_option('sanayeeweekly_cats_seeded')!=='4'&&current_user_can('manage_categories')){sanayeeweekly_seed_categories();update_option('sanayeeweekly_cats_seeded','4',false);}
+    $site_name = (string) get_option('blogname','');
+    if (in_array(trim($site_name),array('My Blog','My WordPress','WordPress'),true)) update_option('blogname','سنایي اونیز');
 }
 add_action('admin_init','sanayeeweekly_maybe_seed_categories');
+
+/** Optional byline override: editors can type the reporter's name without changing the WordPress account. */
+function sanayeeweekly_add_author_name_meta_box() {
+    add_meta_box('sanayeeweekly-author-name','د خبر لیکوال','sanayeeweekly_author_name_meta_box','post','side','default');
+}
+add_action('add_meta_boxes','sanayeeweekly_add_author_name_meta_box');
+function sanayeeweekly_author_name_meta_box($post) {
+    wp_nonce_field('sanayeeweekly_save_author_name','sanayeeweekly_author_nonce');
+    $value = (string) get_post_meta($post->ID,'_sanayeeweekly_author_name',true);
+    echo '<label for="sanayeeweekly-author-name-input">د لیکوال نوم</label>';
+    echo '<input id="sanayeeweekly-author-name-input" type="text" name="sanayeeweekly_author_name" value="'.esc_attr($value).'" maxlength="120" style="width:100%;margin-top:7px" placeholder="د لیکوال بشپړ نوم">';
+    echo '<p class="description">که تش پرېښودل شي، د WordPress د حساب نوم به وښودل شي.</p>';
+}
+function sanayeeweekly_save_author_name_meta($post_id,$post) {
+    if (!$post || $post->post_type !== 'post') return;
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
+    if (wp_is_post_revision($post_id)) return;
+    if (!isset($_POST['sanayeeweekly_author_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['sanayeeweekly_author_nonce'])),'sanayeeweekly_save_author_name')) return;
+    if (!current_user_can('edit_post',$post_id)) return;
+    $name = sanitize_text_field(wp_unslash($_POST['sanayeeweekly_author_name'] ?? ''));
+    if ($name === '') delete_post_meta($post_id,'_sanayeeweekly_author_name');
+    else update_post_meta($post_id,'_sanayeeweekly_author_name',$name);
+}
+add_action('save_post_post','sanayeeweekly_save_author_name_meta',10,2);
+
 
 /**
  * Give the weekly category its final Sanayee Weekly label in every Polylang language.
