@@ -6,6 +6,7 @@ on:
     paths:
       - 'android-app/**'
       - 'wordpress-plugin/**'
+      - 'wordpress-theme/**'
       - '.github/workflows/android-build.yml'
   workflow_dispatch:
 
@@ -47,8 +48,8 @@ jobs:
           php -l wordpress-plugin/sanayeeweekly-admin-app/admin-v2.php
           find wordpress-theme/sanayeeweekly -name '*.php' -print0 | xargs -0 -n1 php -l
           mkdir -p "$RUNNER_TEMP/release"
-          (cd wordpress-plugin && zip -qr "$RUNNER_TEMP/release/Sanayeeweekly-WordPress-Admin-App-Plugin-v1.1.0.zip" sanayeeweekly-admin-app)
-          (cd wordpress-theme && zip -qr "$RUNNER_TEMP/release/Sanayeeweekly-WordPress-Theme-v2.7.0.zip" sanayeeweekly)
+          (cd wordpress-plugin && zip -qr "$RUNNER_TEMP/release/Sanayeeweekly-WordPress-Admin-App-Plugin-v1.1.1.zip" sanayeeweekly-admin-app)
+          (cd wordpress-theme && zip -qr "$RUNNER_TEMP/release/Sanayeeweekly-WordPress-Theme-v2.8.0.zip" sanayeeweekly)
 
       - name: Download Gradle 8.14.8
         run: |
@@ -70,9 +71,9 @@ jobs:
           gradle --no-daemon --stacktrace assembleDebug
           APK="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          cp "$APK" "$RUNNER_TEMP/release/Sanayeeweekly-Admin-Android-v1.3.0.apk"
+          cp "$APK" "$RUNNER_TEMP/release/Sanayeeweekly-Admin-Android-v1.4.0.apk"
           ls -lh "$RUNNER_TEMP/release"/*
-          sha256sum "$RUNNER_TEMP/release/Sanayeeweekly-Admin-Android-v1.3.0.apk"
+          sha256sum "$RUNNER_TEMP/release/Sanayeeweekly-Admin-Android-v1.4.0.apk"
 
       - name: Publish plugin ZIP and Android APK to repository downloads
         env:
@@ -97,12 +98,12 @@ jobs:
             printf '%s' "$response" | jq -e '.content.download_url' >/dev/null
             printf '%s\n' "$(printf '%s' "$response" | jq -r '.content.download_url')"
           }
-          PLUGIN_ASSET="Sanayeeweekly-WordPress-Admin-App-Plugin-v1.1.0-build-$GITHUB_RUN_NUMBER.zip"
-          APK_ASSET="Sanayeeweekly-Admin-Android-v1.3.0-build-$GITHUB_RUN_NUMBER.apk"
-          PLUGIN_URL="$(upload_file "$RUNNER_TEMP/release/Sanayeeweekly-WordPress-Admin-App-Plugin-v1.1.0.zip" "downloads/$PLUGIN_ASSET" "Publish Sanayeeweekly Admin plugin build $GITHUB_RUN_NUMBER")"
-          THEME_ASSET="Sanayeeweekly-WordPress-Theme-v2.7.0-build-$GITHUB_RUN_NUMBER.zip"
-          THEME_URL="$(upload_file "$RUNNER_TEMP/release/Sanayeeweekly-WordPress-Theme-v2.7.0.zip" "downloads/$THEME_ASSET" "Publish Sanayeeweekly WordPress theme build $GITHUB_RUN_NUMBER")"
-          APK_URL="$(upload_file "$RUNNER_TEMP/release/Sanayeeweekly-Admin-Android-v1.3.0.apk" "downloads/$APK_ASSET" "Publish Sanayeeweekly Admin Android APK build $GITHUB_RUN_NUMBER")"
+          PLUGIN_ASSET="Sanayeeweekly-WordPress-Admin-App-Plugin-v1.1.1-build-$GITHUB_RUN_NUMBER.zip"
+          APK_ASSET="Sanayeeweekly-Admin-Android-v1.4.0-build-$GITHUB_RUN_NUMBER.apk"
+          PLUGIN_URL="$(upload_file "$RUNNER_TEMP/release/Sanayeeweekly-WordPress-Admin-App-Plugin-v1.1.1.zip" "downloads/$PLUGIN_ASSET" "Publish Sanayeeweekly Admin plugin build $GITHUB_RUN_NUMBER")"
+          THEME_ASSET="Sanayeeweekly-WordPress-Theme-v2.8.0-build-$GITHUB_RUN_NUMBER.zip"
+          THEME_URL="$(upload_file "$RUNNER_TEMP/release/Sanayeeweekly-WordPress-Theme-v2.8.0.zip" "downloads/$THEME_ASSET" "Publish Sanayeeweekly WordPress theme build $GITHUB_RUN_NUMBER")"
+          APK_URL="$(upload_file "$RUNNER_TEMP/release/Sanayeeweekly-Admin-Android-v1.4.0.apk" "downloads/$APK_ASSET" "Publish Sanayeeweekly Admin Android APK build $GITHUB_RUN_NUMBER")"
           echo "## Sanayeeweekly Admin App build succeeded" >> "$GITHUB_STEP_SUMMARY"
           echo "- WordPress plugin: [$PLUGIN_ASSET]($PLUGIN_URL)" >> "$GITHUB_STEP_SUMMARY"
           echo "- WordPress theme: [$THEME_ASSET]($THEME_URL)" >> "$GITHUB_STEP_SUMMARY"
