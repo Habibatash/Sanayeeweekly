@@ -17,34 +17,51 @@ function swav2_hide_wp_shell(){if(!swav2_screen())return;echo '<style id="swav2-
 function swav2_replace_admin_page(){remove_menu_page('sanayeeweekly-admin-app');add_menu_page('سنایي اونیز د مدیر اپ','د مدیر اپ','edit_posts','sanayeeweekly-admin-app','swav2_render','dashicons-smartphone',3);}
 function swav2_url($tab='home',$args=array()){return add_query_arg(array_merge(array('page'=>'sanayeeweekly-admin-app','tab'=>$tab),$args),admin_url('admin.php'));}
 function swav2_back($tab,$notice){wp_safe_redirect(swav2_url($tab,array('notice'=>$notice)));exit;}
-function swav2_allowed($tab){$caps=array('home'=>'edit_posts','publish'=>'edit_posts','posts'=>'edit_posts','pages'=>'edit_pages','media'=>'upload_files','categories'=>'manage_categories');return current_user_can(isset($caps[$tab])?$caps[$tab]:'edit_posts');}
+function swav2_allowed($tab){
+ $caps=array(
+  'home'=>'edit_posts','publish'=>'edit_posts','posts'=>'edit_posts',
+  'pages'=>'edit_pages','media'=>'upload_files','categories'=>'manage_categories',
+  'menus'=>'edit_theme_options','comments'=>'moderate_comments',
+  'users'=>'list_users','settings'=>'manage_options'
+ );
+ return current_user_can(isset($caps[$tab])?$caps[$tab]:'edit_posts');
+}
 function swav2_render(){
  if(!current_user_can('edit_posts'))wp_die('دې برخې ته د ننوتلو اجازه نه لرئ.','اجازه نشته',array('response'=>403));
  $tab=sanitize_key(wp_unslash($_GET['tab']??'home'));
- $tabs=array('home'=>'کورپاڼه','publish'=>'نوی خبر','posts'=>'خبرونه','pages'=>'پاڼې','media'=>'رسنۍ او فایلونه','categories'=>'کټګورۍ');
+ $tabs=array(
+  'home'=>'لنډیز','publish'=>'نوی خبر','posts'=>'خبرونه',
+  'media'=>'انځورونه او فایلونه','categories'=>'کټګورۍ',
+  'menus'=>'مېنو','comments'=>'نظرونه','users'=>'کارنان',
+  'settings'=>'تنظیمات','pages'=>'پاڼې'
+ );
  if(!isset($tabs[$tab])||!swav2_allowed($tab))$tab='home';
  $u=wp_get_current_user();
  $initial=function_exists('mb_substr')?mb_substr(($u->display_name?:$u->user_login),0,1):substr(($u->display_name?:$u->user_login),0,1);
  $logo_id=(int)get_theme_mod('custom_logo');
  $logo=$logo_id?wp_get_attachment_image_url($logo_id,'thumbnail'):'';
  $menu_items=array(
-  'home'=>array('کورپاڼه','⌂'),
-  'publish'=>array('نوی خبر','＋'),
+  'home'=>array('لنډیز','▦'),
   'posts'=>array('خبرونه','▤'),
-  'pages'=>array('پاڼې','▣'),
-  'media'=>array('رسنۍ او فایلونه','▧'),
-  'categories'=>array('کټګورۍ','◫')
+  'publish'=>array('نوی خبر','＋'),
+  'media'=>array('انځورونه او فایلونه','▧'),
+  'categories'=>array('کټګورۍ','▥'),
+  'menus'=>array('مېنو','☷'),
+  'comments'=>array('نظرونه','▱'),
+  'users'=>array('کارنان','♙'),
+  'settings'=>array('د ویبپاڼې تنظیمات','⚙'),
+  'pages'=>array('پاڼې','▣')
  );
  echo '<div class="swav2" dir="rtl"><style>'.swav2_css().'</style>';
  echo '<div class="swav2-drawer-backdrop" data-swav2-backdrop aria-hidden="true"></div>';
  echo '<aside class="swav2-drawer" id="swav2-drawer" aria-hidden="true">';
  echo '<div class="swav2-drawer-head">';
  if($logo)echo '<img class="swav2-drawer-logo" src="'.esc_url($logo).'" alt="سنایي اونیز">';
- else echo '<span class="swav2-logo">S</span>';
+ else echo '<span class="swav2-logo">س</span>';
  echo '<div class="swav2-drawer-brand"><b>سنایي اونیز</b><small>د خپرونو مدیریتي مرکز</small></div>';
  echo '<button type="button" class="swav2-drawer-close" data-swav2-close aria-label="مېنو بندول">×</button></div>';
  echo '<div class="swav2-drawer-profile"><span class="swav2-avatar">'.esc_html($initial).'</span><span><b>'.esc_html($u->display_name?:$u->user_login).'</b><small>مدیریتي حساب</small></span></div>';
- echo '<nav class="swav2-drawer-nav" aria-label="د مدیر مېنو">';
+ echo '<nav class="swav2-drawer-nav" aria-label="اصلي مېنو">';
  foreach($menu_items as $key=>$item){
   if(!swav2_allowed($key))continue;
   echo '<a class="'.($tab===$key?'active':'').'" href="'.esc_url(swav2_url($key)).'"><span class="swav2-menu-icon">'.esc_html($item[1]).'</span><span>'.esc_html($item[0]).'</span>'.($tab===$key?'<span class="swav2-menu-active" aria-hidden="true"></span>':'').'</a>';
@@ -56,15 +73,26 @@ function swav2_render(){
  echo '<header class="swav2-appbar">';
  echo '<button type="button" class="swav2-menu-toggle" data-swav2-open aria-label="مېنو پرانیستل" aria-expanded="false" aria-controls="swav2-drawer"><span></span><span></span><span></span></button>';
  if($logo)echo '<img class="swav2-appbar-logo" src="'.esc_url($logo).'" alt="">';
- else echo '<span class="swav2-appbar-logo swav2-logo-letter">S</span>';
+ else echo '<span class="swav2-appbar-logo swav2-logo-letter">س</span>';
  echo '<div class="swav2-appbar-brand"><b>سنایي اونیز</b><small>د خپرونو مدیریتي مرکز</small></div>';
  echo '<span class="swav2-appbar-user" title="'.esc_attr($u->display_name?:$u->user_login).'">'.esc_html($initial).'</span>';
  echo '</header>';
- echo '<main class="swav2-main"><div class="swav2-page-title"><div><small>سنایي اونیز / مدیریت</small><h1>'.esc_html($tabs[$tab]).'</h1></div><time>'.esc_html(wp_date('j F Y')).'</time></div>';
+ echo '<main class="swav2-main"><div class="swav2-page-title"><div><small>سنایي اونیز</small><h1>'.esc_html($tabs[$tab]).'</h1></div><time>'.esc_html(wp_date('j F Y')).'</time></div>';
  swav2_notice();
- switch($tab){case 'publish':swav2_editor();break;case 'posts':swav2_content_list('post');break;case 'pages':swav2_content_list('page');break;case 'media':swav2_media();break;case 'categories':swav2_categories();break;default:swav2_home();}
+ switch($tab){
+  case 'publish':swav2_editor();break;
+  case 'posts':swav2_content_list('post');break;
+  case 'pages':swav2_content_list('page');break;
+  case 'media':swav2_media();break;
+  case 'categories':swav2_categories();break;
+  case 'menus':swav2_menus();break;
+  case 'comments':swav2_comments();break;
+  case 'users':swav2_users();break;
+  case 'settings':swav2_settings();break;
+  default:swav2_home();
+ }
  echo '</main></div>';
- echo '<script>(function(){var root=document.querySelector(".swav2");if(!root)return;var drawer=root.querySelector(".swav2-drawer"),backdrop=root.querySelector("[data-swav2-backdrop]"),open=root.querySelector("[data-swav2-open]"),close=root.querySelector("[data-swav2-close]");function show(){drawer.classList.add("is-open");backdrop.classList.add("is-visible");drawer.setAttribute("aria-hidden","false");open.setAttribute("aria-expanded","true");document.body.classList.add("swav2-drawer-open");}function hide(){drawer.classList.remove("is-open");backdrop.classList.remove("is-visible");drawer.setAttribute("aria-hidden","true");open.setAttribute("aria-expanded","false");document.body.classList.remove("swav2-drawer-open");}open.addEventListener("click",show);close.addEventListener("click",hide);backdrop.addEventListener("click",hide);document.addEventListener("keydown",function(e){if(e.key==="Escape")hide();});drawer.querySelectorAll("a").forEach(function(a){a.addEventListener("click",hide);});})();</script>';
+ echo '<script>(function(){var root=document.querySelector(".swav2");if(!root)return;var drawer=root.querySelector(".swav2-drawer"),backdrop=root.querySelector("[data-swav2-backdrop]"),open=root.querySelector("[data-swav2-open]"),close=root.querySelector("[data-swav2-close]");if(!drawer||!backdrop||!open||!close)return;function show(){drawer.classList.add("is-open");backdrop.classList.add("is-visible");drawer.setAttribute("aria-hidden","false");open.setAttribute("aria-expanded","true");document.documentElement.classList.add("swav2-drawer-open");document.body.classList.add("swav2-drawer-open");}function hide(){drawer.classList.remove("is-open");backdrop.classList.remove("is-visible");drawer.setAttribute("aria-hidden","true");open.setAttribute("aria-expanded","false");document.documentElement.classList.remove("swav2-drawer-open");document.body.classList.remove("swav2-drawer-open");}open.addEventListener("click",show);close.addEventListener("click",hide);backdrop.addEventListener("click",hide);document.addEventListener("keydown",function(e){if(e.key==="Escape")hide();});drawer.querySelectorAll("a").forEach(function(a){a.addEventListener("click",hide);});})();</script>';
 }
 function swav2_notice(){
  $n=sanitize_key(wp_unslash($_GET['notice']??''));if(!$n)return;$m=array('saved'=>'بدلونونه خوندي شول.','published'=>'خبر خپور شو.','draft'=>'مسوده خوندي شوه.','deleted'=>'توکی حذف شو.','uploaded'=>'فایلونه پورته شول.','warning'=>'ځینې فایلونه پورته نه شول.','failed'=>'عملیات بشپړ نه شول؛ معلومات او د فایل اندازه وګورئ.');$class=in_array($n,array('saved','published','draft','deleted','uploaded'),true)?'ok':'warn';echo '<div class="swav2-notice '.$class.'">'.esc_html($m[$n]??'عملیات بشپړ شول.').'</div>';$errors=get_transient('swav2-errors-'.get_current_user_id());if(is_array($errors)&&$errors){echo '<ul class="swav2-notice warn">';foreach($errors as $e)echo '<li>'.esc_html($e).'</li>';echo '</ul>';delete_transient('swav2-errors-'.get_current_user_id());}
@@ -154,7 +182,168 @@ function swav2_upload(){if(!current_user_can('upload_files'))wp_die('د اپلو
 function swav2_delete_media(){ $id=absint($_POST['attachment_id']??0);if(!$id||get_post_type($id)!=='attachment'||!current_user_can('delete_post',$id))wp_die('د فایل د حذف اجازه نشته.','',array('response'=>403));check_admin_referer('swav2_delete_media_'.$id,'sw_nonce');wp_delete_attachment($id,true);swav2_back('media','deleted');}
 function swav2_category(){if(!current_user_can('manage_categories'))wp_die('اجازه نشته.','',array('response'=>403));check_admin_referer('swav2_category','sw_nonce');$name=sanitize_text_field(wp_unslash($_POST['name']??''));if(!$name)swav2_back('categories','failed');$r=wp_insert_term($name,'category');swav2_back('categories',is_wp_error($r)?'failed':'saved');}
 function swav2_category_delete(){ $id=absint($_POST['term_id']??0);if(!$id||!current_user_can('manage_categories'))wp_die('اجازه نشته.','',array('response'=>403));check_admin_referer('swav2_category_delete_'.$id,'sw_nonce');$term=get_term($id,'category');if($term&&!is_wp_error($term)&&$term->slug!=='uncategorized')wp_delete_term($id,'category');swav2_back('categories','deleted');}
+
+function swav2_menus(){
+ if(!current_user_can('edit_theme_options')){echo '<section class="swav2-panel">دې برخې ته اجازه نه لرئ.</section>';return;}
+ $menus=wp_get_nav_menus();$menu_id=absint($_GET['menu_id']??0);
+ if(!$menu_id&&!empty($menus))$menu_id=(int)$menus[0]->term_id;
+ $selected=$menu_id?wp_get_nav_menu_object($menu_id):false;
+ $items=$selected?wp_get_nav_menu_items($menu_id):array();
+ $locations=get_registered_nav_menus();$assigned=get_nav_menu_locations();
+ echo '<section class="swav2-panel"><div class="swav2-panel-title"><h2>د وېب‌پاڼې مېنوګانې</h2><span>اصلي مېنو اداره کړئ</span></div>';
+ echo '<form class="swav2-inline-form" method="get"><input type="hidden" name="page" value="sanayeeweekly-admin-app"><input type="hidden" name="tab" value="menus"><label>مېنو وټاکئ <select name="menu_id">';
+ foreach($menus as $m)echo '<option value="'.esc_attr($m->term_id).'" '.selected($menu_id,$m->term_id,false).'>'.esc_html($m->name).'</option>';
+ echo '</select></label><button class="swav2-btn swav2-primary">ښکاره کړه</button></form></section>';
+ echo '<section class="swav2-panel"><h2>نوې مېنو جوړول</h2><form class="swav2-inline-form" method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="swav2_menu_create">'.wp_nonce_field('swav2_menu_create','sw_nonce',true,false).'<input name="menu_name" required maxlength="80" placeholder="د مېنو نوم"><button class="swav2-btn swav2-primary">مېنو جوړه کړه</button></form></section>';
+ if($selected){
+  echo '<section class="swav2-panel"><h2>'.esc_html($selected->name).' — د لینکونو لېست</h2>';
+  if($items){echo '<div class="swav2-menu-list">';foreach($items as $it){echo '<article><div><b>'.esc_html($it->title).'</b><small>'.esc_html($it->url).'</small></div><form method="post" action="'.esc_url(admin_url('admin-post.php')).'" onsubmit="return confirm(\'دا د مېنو لینک لرې شي؟\')"><input type="hidden" name="action" value="swav2_menu_delete_item"><input type="hidden" name="menu_id" value="'.esc_attr($menu_id).'"><input type="hidden" name="item_id" value="'.esc_attr($it->ID).'">'.wp_nonce_field('swav2_menu_delete_'.$it->ID,'sw_nonce',true,false).'<button class="swav2-btn swav2-danger swav2-sm">لرې کړه</button></form></article>'; }echo '</div>';}else echo '<div class="swav2-empty">په دې مېنو کې لا لینک نشته.</div>';
+  echo '<h3 class="swav2-subheading">نوی لینک ورزیات کړئ</h3><form class="swav2-editor swav2-menu-add" method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="swav2_menu_add_item"><input type="hidden" name="menu_id" value="'.esc_attr($menu_id).'">'.wp_nonce_field('swav2_menu_add_'.$menu_id,'sw_nonce',true,false).'<label><span>د لینک نوم</span><input name="item_title" required></label><label><span>د لینک پته</span><input type="url" name="item_url" required placeholder="https://..."></label><div class="full"><button class="swav2-btn swav2-primary">لینک ورزیات کړه</button></div></form>';
+  echo '</section>';
+ }
+ if($locations){
+  echo '<section class="swav2-panel"><h2>د مېنو ځای ټاکل</h2><form class="swav2-inline-form" method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="swav2_menu_assign">'.wp_nonce_field('swav2_menu_assign','sw_nonce',true,false).'<label>د مېنو ځای <select name="location">';
+  foreach($locations as $key=>$label)echo '<option value="'.esc_attr($key).'">'.esc_html($label).'</option>';
+  echo '</select></label><label>مېنو <select name="menu_id">';foreach($menus as $m)echo '<option value="'.esc_attr($m->term_id).'">'.esc_html($m->name).'</option>';echo '</select></label><button class="swav2-btn swav2-primary">ځای خوندي کړه</button></form>';
+  foreach($locations as $key=>$label){$assigned_id=isset($assigned[$key])?(int)$assigned[$key]:0;$obj=$assigned_id?wp_get_nav_menu_object($assigned_id):false;echo '<p class="swav2-note-line">'.esc_html($label).': <b>'.esc_html($obj?$obj->name:'نه ده ټاکل شوې').'</b></p>';}
+  echo '</section>';
+ }
+}
+function swav2_comments(){
+ if(!current_user_can('moderate_comments')){echo '<section class="swav2-panel">اجازه نشته.</section>';return;}
+ $comments=get_comments(array('status'=>'all','number'=>50,'orderby'=>'comment_date_gmt','order'=>'DESC'));
+ echo '<section class="swav2-panel"><div class="swav2-panel-title"><h2>نظرونه او تبصرې</h2><span>'.esc_html(number_format_i18n(count($comments))).' نظرونه</span></div>';
+ if(!$comments){echo '<div class="swav2-empty">تر اوسه نظر نشته.</div></section>';return;}
+ echo '<div class="swav2-comments">';
+ foreach($comments as $comment){
+  $post=get_post($comment->comment_post_ID);$status=$comment->comment_approved==='1'?'منظور شوی':($comment->comment_approved==='spam'?'سپم':'د تایید په تمه');
+  echo '<article><div class="swav2-comment-head"><b>'.esc_html($comment->comment_author?:'بې نومه').'</b><span>'.esc_html($status).'</span></div><p>'.esc_html(wp_trim_words(wp_strip_all_tags($comment->comment_content),35)).'</p><small>'.esc_html($post?$post->post_title:'حذف شوې مقاله').' · '.esc_html(get_comment_date('',$comment)).'</small><div class="swav2-actions">';
+  foreach(array('approve'=>'منظور','unapprove'=>'نا منظور','spam'=>'سپم','delete'=>'حذف') as $task=>$label){
+   echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'" '.($task==='delete'?'onsubmit="return confirm(\'دا نظر حذف شي؟\')"':'').'><input type="hidden" name="action" value="swav2_comment_action"><input type="hidden" name="task" value="'.esc_attr($task).'"><input type="hidden" name="comment_id" value="'.esc_attr($comment->comment_ID).'">'.wp_nonce_field('swav2_comment_'.$comment->comment_ID,'sw_nonce',true,false).'<button class="swav2-btn '.($task==='delete'?'swav2-danger':'swav2-outline').' swav2-sm">'.$label.'</button></form>';
+  }
+  echo '</div></article>';
+ }
+ echo '</div></section>';
+}
+function swav2_users(){
+ if(!current_user_can('list_users')){echo '<section class="swav2-panel">اجازه نشته.</section>';return;}
+ if(current_user_can('create_users')){
+  $roles=get_editable_roles();
+  echo '<section class="swav2-panel"><h2>نوی کارن جوړول</h2><form class="swav2-editor" method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="swav2_user_create">'.wp_nonce_field('swav2_user_create','sw_nonce',true,false).'<label><span>کارن نوم</span><input name="login" required minlength="3" autocomplete="off"></label><label><span>برېښنالیک</span><input type="email" name="email" required></label><label><span>ښکاره نوم</span><input name="display_name"></label><label><span>پټنوم</span><input type="password" name="password" required minlength="10" autocomplete="new-password"></label><label><span>د کارن دنده</span><select name="role">';foreach($roles as $key=>$role)echo '<option value="'.esc_attr($key).'">'.esc_html(translate_user_role($role['name'])).'</option>';echo '</select></label><div class="full"><button class="swav2-btn swav2-primary">کارن جوړ کړه</button></div></form></section>';
+ }
+ $users=get_users(array('number'=>50,'orderby'=>'registered','order'=>'DESC'));
+ echo '<section class="swav2-panel"><h2>ټول کارنان</h2><div class="swav2-user-list">';
+ foreach($users as $user){
+  $roles=array_map('translate_user_role',(array)$user->roles);
+  echo '<article><span class="swav2-avatar">'.esc_html(function_exists('mb_substr')?mb_substr(($user->display_name?:$user->user_login),0,1):substr(($user->display_name?:$user->user_login),0,1)).'</span><div><b>'.esc_html($user->display_name?:$user->user_login).'</b><small>'.esc_html($user->user_login).' · '.esc_html(implode('، ',$roles)).'</small></div>';
+  if(current_user_can('edit_user',$user->ID))echo '<a class="swav2-btn swav2-outline swav2-sm" href="'.esc_url(admin_url('user-edit.php?user_id='.$user->ID)).'">سمون</a>';
+  echo '</article>';
+ }
+ echo '</div></section>';
+}
+function swav2_settings(){
+ if(!current_user_can('manage_options')){echo '<section class="swav2-panel">اجازه نشته.</section>';return;}
+ echo '<section class="swav2-panel"><h2>د وېب‌پاڼې عمومي تنظیمات</h2><form class="swav2-editor" method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="swav2_settings_save">'.wp_nonce_field('swav2_settings_save','sw_nonce',true,false).'<label class="full"><span>د وېب‌پاڼې نوم</span><input name="blogname" maxlength="120" required value="'.esc_attr(get_option('blogname')).'"></label><label class="full"><span>د وېب‌پاڼې لنډه پېژندنه</span><input name="blogdescription" maxlength="250" value="'.esc_attr(get_option('blogdescription')).'"></label><div class="full"><button class="swav2-btn swav2-primary">تنظیمات خوندي کړه</button></div></form><p class="swav2-note-line">د قالب، مېنو او ژبو د ځانګړو تنظیماتو لپاره اړوندې برخې وکاروئ.</p></section>';
+}
+function swav2_comment_action(){
+ $id=absint($_POST['comment_id']??0);$task=sanitize_key(wp_unslash($_POST['task']??''));
+ if(!$id||!current_user_can('moderate_comments'))wp_die('د نظرونو د مدیریت اجازه نشته.','',array('response'=>403));
+ check_admin_referer('swav2_comment_'.$id,'sw_nonce');
+ if($task==='delete')wp_delete_comment($id,true);
+ elseif($task==='approve')wp_set_comment_status($id,'approve');
+ elseif($task==='unapprove')wp_set_comment_status($id,'hold');
+ elseif($task==='spam')wp_set_comment_status($id,'spam');
+ swav2_back('comments','saved');
+}
+function swav2_user_create(){
+ if(!current_user_can('create_users'))wp_die('د کارن جوړولو اجازه نشته.','',array('response'=>403));
+ check_admin_referer('swav2_user_create','sw_nonce');
+ $login=sanitize_user(wp_unslash($_POST['login']??''),true);$email=sanitize_email(wp_unslash($_POST['email']??''));
+ $display=sanitize_text_field(wp_unslash($_POST['display_name']??''));$password=(string)wp_unslash($_POST['password']??'');
+ $role=sanitize_key(wp_unslash($_POST['role']??'subscriber'));$roles=get_editable_roles();
+ if(strlen($login)<3||!is_email($email)||strlen($password)<10||!isset($roles[$role]))swav2_back('users','failed');
+ $id=wp_insert_user(array('user_login'=>$login,'user_email'=>$email,'display_name'=>$display?:$login,'user_pass'=>$password,'role'=>$role));
+ swav2_back('users',is_wp_error($id)?'failed':'saved');
+}
+function swav2_menu_create(){
+ if(!current_user_can('edit_theme_options'))wp_die('اجازه نشته.','',array('response'=>403));
+ check_admin_referer('swav2_menu_create','sw_nonce');$name=sanitize_text_field(wp_unslash($_POST['menu_name']??''));
+ if(!$name)swav2_back('menus','failed');$id=wp_create_nav_menu($name);
+ if(is_wp_error($id))swav2_back('menus','failed');swav2_back('menus','saved');
+}
+function swav2_menu_add_item(){
+ if(!current_user_can('edit_theme_options'))wp_die('اجازه نشته.','',array('response'=>403));
+ $menu=absint($_POST['menu_id']??0);$title=sanitize_text_field(wp_unslash($_POST['item_title']??''));$url=esc_url_raw(wp_unslash($_POST['item_url']??''));
+ check_admin_referer('swav2_menu_add_'.$menu,'sw_nonce');
+ if(!$menu||!wp_get_nav_menu_object($menu)||!$title||!wp_http_validate_url($url))swav2_back('menus','failed');
+ $id=wp_update_nav_menu_item($menu,0,array('menu-item-title'=>$title,'menu-item-url'=>$url,'menu-item-type'=>'custom','menu-item-status'=>'publish'));
+ swav2_back('menus',is_wp_error($id)?'failed':'saved');
+}
+function swav2_menu_delete_item(){
+ if(!current_user_can('edit_theme_options'))wp_die('اجازه نشته.','',array('response'=>403));
+ $menu=absint($_POST['menu_id']??0);$id=absint($_POST['item_id']??0);check_admin_referer('swav2_menu_delete_'.$id,'sw_nonce');
+ $terms=wp_get_object_terms($id,'nav_menu',array('fields'=>'ids'));
+ if($id&&get_post_type($id)==='nav_menu_item'&&!is_wp_error($terms)&&in_array($menu,array_map('intval',$terms),true))wp_delete_post($id,true);
+ swav2_back('menus','saved');
+}
+function swav2_menu_assign(){
+ if(!current_user_can('edit_theme_options'))wp_die('اجازه نشته.','',array('response'=>403));
+ check_admin_referer('swav2_menu_assign','sw_nonce');$location=sanitize_key(wp_unslash($_POST['location']??''));$menu=absint($_POST['menu_id']??0);
+ $locations=get_registered_nav_menus();
+ if(!isset($locations[$location])||!$menu||!wp_get_nav_menu_object($menu))swav2_back('menus','failed');
+ $assigned=get_nav_menu_locations();$assigned[$location]=$menu;set_theme_mod('nav_menu_locations',$assigned);swav2_back('menus','saved');
+}
+function swav2_settings_save(){
+ if(!current_user_can('manage_options'))wp_die('اجازه نشته.','',array('response'=>403));
+ check_admin_referer('swav2_settings_save','sw_nonce');
+ update_option('blogname',sanitize_text_field(wp_unslash($_POST['blogname']??'سنایي اونیز')));
+ update_option('blogdescription',sanitize_text_field(wp_unslash($_POST['blogdescription']??'')));
+ swav2_back('settings','saved');
+}
+
 function swav2_css(){return '
+/* Final drawer positioning fix for RTL pages and Android WebView. */
+html,body.wp-admin{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
+#wpwrap,#wpcontent,#wpbody,#wpbody-content{width:100%!important;max-width:100%!important;float:none!important;margin:0!important;padding:0!important;overflow-x:hidden!important;box-sizing:border-box!important}
+.swav2{display:block!important;position:relative!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0 0 24px!important;overflow-x:hidden!important;box-sizing:border-box!important}
+.swav2-main{width:100%!important;max-width:100%!important;min-width:0!important;margin:0 auto!important;padding:13px 12px 26px!important;overflow-x:hidden!important}
+.swav2-appbar{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+.swav2-drawer-backdrop{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:100000!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+.swav2-drawer-backdrop.is-visible{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+.swav2-drawer{position:fixed!important;top:0!important;bottom:0!important;right:0!important;left:auto!important;inset-inline-end:auto!important;inset-inline-start:auto!important;width:min(84vw,330px)!important;max-width:calc(100vw - 42px)!important;height:100dvh!important;z-index:100001!important;display:flex!important;direction:rtl!important;transform:translate3d(110%,0,0)!important;transition:transform .28s ease!important;visibility:visible!important;box-sizing:border-box!important}
+.swav2-drawer.is-open{right:0!important;left:auto!important;transform:translate3d(0,0,0)!important}
+html.swav2-drawer-open,body.swav2-drawer-open{overflow:hidden!important;overscroll-behavior:none!important}
+.swav2-drawer-nav{width:100%!important;min-width:0!important}
+.swav2-drawer-nav a{width:100%!important;min-width:0!important}
+.swav2-drawer-foot{margin-top:auto!important}
+.swav2-drawer-close{flex:0 0 34px!important}
+.swav2-page-title h1{overflow-wrap:anywhere}
+.swav2-inline-form{display:flex;align-items:end;gap:9px;flex-wrap:wrap;margin-top:11px}
+.swav2-inline-form label{display:grid;gap:4px;min-width:170px;font-size:11px;font-weight:800}
+.swav2-inline-form input,.swav2-inline-form select{min-height:38px;border:1px solid var(--sw-line);border-radius:8px;padding:7px 10px;font:12px Tahoma,sans-serif;background:#fff}
+.swav2-menu-list,.swav2-comments,.swav2-user-list{display:grid;gap:8px;margin-top:12px}
+.swav2-menu-list article,.swav2-comments article,.swav2-user-list article{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px;border:1px solid #e5edf0;border-radius:11px;background:#fff}
+.swav2-menu-list article>div,.swav2-user-list article>div{min-width:0;flex:1}
+.swav2-menu-list b,.swav2-menu-list small,.swav2-user-list b,.swav2-user-list small{display:block;overflow-wrap:anywhere}
+.swav2-menu-list b,.swav2-user-list b{font-size:11px}
+.swav2-menu-list small,.swav2-user-list small{font-size:9px;color:var(--sw-muted);direction:ltr;text-align:right}
+.swav2-comments article{display:block}
+.swav2-comment-head{display:flex;justify-content:space-between;gap:10px}
+.swav2-comment-head b{font-size:11px}
+.swav2-comment-head span{font-size:9px;color:#0a718d}
+.swav2-comments p{font-size:11px;line-height:1.8;margin:7px 0}
+.swav2-comments small{display:block;color:var(--sw-muted);font-size:9px;margin-bottom:8px}
+.swav2-subheading{font-size:12px;margin:18px 0 8px}
+.swav2-note-line{font-size:10px;color:var(--sw-muted);padding-top:7px;border-top:1px solid #eef2f4}
+@media(max-width:620px){
+ .swav2-menu-list article{align-items:flex-start}
+ .swav2-comments .swav2-actions{display:flex;flex-wrap:wrap}
+ .swav2-comments .swav2-actions form{display:inline-flex}
+ .swav2-inline-form label{width:100%;min-width:0}
+ .swav2-inline-form .swav2-btn{width:100%}
+ .swav2-menu-add{grid-template-columns:1fr}
+}
+
 :root{--sw-ink:#17394b;--sw-muted:#718894;--sw-line:#dfebef;--sw-shadow:0 10px 28px rgba(7,51,72,.07)}
 #wpadminbar,#adminmenumain,#adminmenuwrap,#adminmenuback,#screen-meta-links,#screen-meta,#wpfooter{display:none!important}html.wp-toolbar{padding-top:0!important}body.wp-admin{padding-top:0!important;background:#f2f7f9!important}#wpcontent,#wpbody,#wpbody-content{margin:0!important;padding:0!important;min-height:100vh!important}
 .swav2{max-width:1440px;margin:auto;padding:0 17px 22px;color:var(--sw-ink);font:14px/1.8 Tahoma,"Noto Sans Arabic",sans-serif}.swav2 *{box-sizing:border-box}.swav2-head{margin:0 -17px;padding:13px 22px;background:linear-gradient(115deg,#062d46,#087c9c);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px}.swav2-brand,.swav2-user{display:flex;align-items:center;gap:10px}.swav2-logo{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#ffffff1a;border:1px solid #ffffff65;font:900 22px Inter,sans-serif}.swav2-brand b,.swav2-brand small,.swav2-user b,.swav2-user small{display:block}.swav2-brand b{font:800 18px Inter,Tahoma,sans-serif}.swav2-brand small,.swav2-user small{font-size:10px;color:#d8eef3}.swav2-user b{font-size:11px;color:#fff}.swav2-avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#d8f3f6;color:#075a78;font-weight:800}.swav2-nav{display:flex;gap:6px;overflow-x:auto;padding:8px;margin:13px 0;border:1px solid var(--sw-line);border-radius:13px;background:#fff}.swav2-nav a{display:flex;align-items:center;gap:6px;white-space:nowrap;padding:9px 12px;border-radius:9px;color:#526e7e;text-decoration:none;font-size:11px;font-weight:800}.swav2-nav a.active,.swav2-nav a:hover{background:#e3f3f7;color:#056b89}.swav2-nav a span{font:800 17px Inter,sans-serif}.swav2-main{min-height:65vh}.swav2-page-title{display:flex;justify-content:space-between;align-items:end;margin:18px 2px 12px}.swav2-page-title small{font:800 9px Inter,sans-serif;color:#0b83a2;letter-spacing:1.4px}.swav2-page-title h1{font-size:21px;margin:2px 0}.swav2-page-title time{font-size:10px;color:var(--sw-muted)}.swav2-panel{padding:16px;margin:13px 0;background:#fff;border:1px solid var(--sw-line);border-radius:15px;box-shadow:var(--sw-shadow)}.swav2-panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.swav2-panel-title h2,.swav2-panel h2{margin:0;font-size:14px}.swav2-panel-title>a:not(.swav2-btn){font-size:10px;color:#087b98;text-decoration:none}.swav2-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:13px}.swav2-stats>div{padding:14px;border:1px solid var(--sw-line);border-radius:12px;background:#fff}.swav2-stats b,.swav2-stats small{display:block}.swav2-stats b{font:800 21px Inter,Tahoma,sans-serif;color:#0a6988}.swav2-stats small{font-size:10px;color:var(--sw-muted)}.swav2-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.swav2-quick a{display:grid;gap:5px;padding:13px;border:1px solid var(--sw-line);border-radius:11px;text-decoration:none!important;color:var(--sw-ink)!important;background:#fbfdfe}.swav2-quick a:hover{border-color:#8ecbd7;transform:translateY(-2px)}.swav2-quick a>span{font-size:22px;color:#087f9f}.swav2-quick b{font-size:11px}.swav2-quick small{font-size:9px;color:var(--sw-muted)}.swav2-news article{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #edf2f4}.swav2-news article:first-child{border-top:0}.swav2-news b,.swav2-news small{display:block}.swav2-news b{font-size:11px}.swav2-news small{font-size:9px;color:var(--sw-muted)}
