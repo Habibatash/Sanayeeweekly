@@ -17,7 +17,15 @@ $featured_id = 0;
  <?php endwhile; wp_reset_postdata(); ?>
  </div>
  <aside class="latest"><div class="section-title"><h2><?php echo esc_html(sanayeeweekly_t('وروستي خبرونه')); ?></h2></div>
- <?php $latest = new WP_Query(array('post_type'=>'post','post_status'=>'publish','posts_per_page'=>6,'post__not_in'=>$featured_id ? array($featured_id) : array(),'ignore_sticky_posts'=>true,'no_found_rows'=>true)); if ($latest->have_posts()) : while ($latest->have_posts()) : $latest->the_post(); ?>
+ <?php
+ $latest_args = array('post_type'=>'post','post_status'=>'publish','posts_per_page'=>6,'post__not_in'=>$featured_id ? array($featured_id) : array(),'ignore_sticky_posts'=>true,'no_found_rows'=>true,'orderby'=>'date','order'=>'DESC');
+ $latest = new WP_Query($latest_args);
+ // When the site has only one published story, still show it in Latest News instead of an empty box.
+ if (!$latest->have_posts() && $featured_id) {
+   $latest_args['post__not_in'] = array();
+   $latest = new WP_Query($latest_args);
+ }
+ if ($latest->have_posts()) : while ($latest->have_posts()) : $latest->the_post(); ?>
  <a class="latest-item" href="<?php the_permalink(); ?>"><span class="latest-thumb"><?php echo sanayeeweekly_thumb_html(get_the_ID(), 'sanayeeweekly-thumb'); ?></span><span class="latest-copy"><?php the_title(); ?><small><?php echo esc_html(sanayeeweekly_time_ago()); ?></small></span></a>
  <?php endwhile; else : ?><p class="muted"><?php echo esc_html(sanayeeweekly_t('تر اوسه خبر نه دی خپور شوی.')); ?></p><?php endif; wp_reset_postdata(); ?>
  </aside>
@@ -26,9 +34,24 @@ $featured_id = 0;
 <section class="welcome-panel"><span class="welcome-eyebrow">سنایي اونیز</span><h1><?php echo esc_html(sanayeeweekly_t('د خبرونو او باوري معلوماتو خپلواکه سرچینه')); ?></h1><p><?php echo esc_html(sanayeeweekly_t('تر اوسه خبر نه دی خپور شوی.')); ?></p></section>
 <?php endif; ?>
 <nav class="quick-categories" aria-label="<?php echo esc_attr(sanayeeweekly_t('چټک کټګورۍ')); ?>">
-<?php foreach (array('afghanistan','politics','economy','security','world','society','education','weekly') as $slug) : $name = sanayeeweekly_category_name($slug); if ($name) : ?>
-<a href="<?php echo esc_url(sanayeeweekly_category_url($slug)); ?>"><?php echo esc_html($name); ?><span aria-hidden="true">←</span></a>
-<?php endif; endforeach; ?>
+<?php
+$quick_terms = get_terms(array('taxonomy'=>'category','hide_empty'=>true,'orderby'=>'count','order'=>'DESC','number'=>16));
+$quick_seen = array();
+if (!is_wp_error($quick_terms)) :
+ foreach ($quick_terms as $quick_term) :
+   if (in_array($quick_term->slug,array('news','sections','analysis-hub','publications','uncategorized'),true)) continue;
+   $quick_id = (int)$quick_term->term_id;
+   if (function_exists('pll_get_term')) {
+     $translated_id = pll_get_term($quick_id,sanayeeweekly_current_language());
+     if ($translated_id) $quick_id = (int)$translated_id;
+   }
+   if (isset($quick_seen[$quick_id])) continue;
+   $quick_seen[$quick_id] = true;
+   $display_term = get_term($quick_id,'category');
+   if (!$display_term || is_wp_error($display_term)) continue;
+?>
+<a href="<?php echo esc_url(get_category_link($display_term)); ?>"><?php echo esc_html(sanayeeweekly_t($display_term->name)); ?><span aria-hidden="true">←</span></a>
+<?php endforeach; endif; ?>
 </nav>
 <?php
 sanayeeweekly_home_meta_section('ګرم خبرونه','_sanayeeweekly_breaking',4,'1');
