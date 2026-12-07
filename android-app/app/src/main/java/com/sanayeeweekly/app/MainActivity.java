@@ -82,14 +82,12 @@ public class MainActivity extends Activity {
         nav.setGravity(Gravity.CENTER_VERTICAL);
         nav.setPadding(dp(8), dp(7), dp(8), dp(7));
         nav.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        addAdminButton(nav, "ډشبورډ", "/wp-admin/admin.php?page=sanayeeweekly-admin-app");
+        addAdminButton(nav, "کورپاڼه", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=home");
         addAdminButton(nav, "نوی خبر", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=publish");
-        addAdminButton(nav, "ټول خبرونه", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=posts");
-        addAdminButton(nav, "رسنۍ / PDF", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=media");
+        addAdminButton(nav, "خبرونه", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=posts");
         addAdminButton(nav, "پاڼې", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=pages");
+        addAdminButton(nav, "رسنۍ او فایلونه", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=media");
         addAdminButton(nav, "کټګورۍ", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=categories");
-        addAdminButton(nav, "مېنو", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=menus");
-        addAdminButton(nav, "کارنان", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=users");
         navScroll.addView(nav);
         root.addView(navScroll, new LinearLayout.LayoutParams(-1, -2));
 
