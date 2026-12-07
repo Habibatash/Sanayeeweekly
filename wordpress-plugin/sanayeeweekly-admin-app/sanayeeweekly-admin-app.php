@@ -2,7 +2,7 @@
 /**
  * Plugin Name: سنایي اونیز
  * Description: د سنایي اونیز د WordPress لپاره ځانګړی مدیریتي مرکز؛ خبرونه، انځورونه، ویډیو، غږ، PDF او نور فایلونه اداره کوي.
- * Version: 2.1.0
+ * Version: 2.2.0
  * Author: سنایي اونیز
  * Requires at least: 6.0
  * Requires PHP: 7.4
