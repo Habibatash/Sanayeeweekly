@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: سنایي اونیز – د مدیر اپ
+ * Plugin Name: سنایي اونیز
  * Description: د سنایي اونیز د WordPress لپاره ځانګړی مدیریتي مرکز؛ خبرونه، انځورونه، ویډیو، غږ، PDF او نور فایلونه اداره کوي.
- * Version: 1.3.0
+ * Version: 1.4.0
  * Author: سنایي اونیز
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -12,9 +12,9 @@ if (!defined('ABSPATH')) { exit; }
 require_once __DIR__ . '/admin-v2.php';
 
 function swadminapp_menu() {
-    add_menu_page('سنایي اونیز Admin App', 'د مدیر اپ', 'edit_posts', 'sanayeeweekly-admin-app', 'swadminapp_page', 'dashicons-smartphone', 3);
+    add_menu_page('سنایي اونیز', 'سنایي اونیز', 'edit_posts', 'sanayeeweekly-admin-app', 'swadminapp_page', 'dashicons-smartphone', 3);
 }
-add_action('admin_menu', 'swadminapp_menu');
+// The v2 app page is registered by admin-v2.php. Do not register the legacy dashboard again.
 add_action('admin_post_swadminapp_publish', 'swadminapp_handle_publish');
 add_action('admin_post_swadminapp_upload', 'swadminapp_handle_media_upload');
 
