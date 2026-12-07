@@ -35,12 +35,14 @@ jobs:
         run: |
           find wordpress-theme/sanayeeweekly -name '*.php' -print0 | xargs -0 -n1 php -l
           php -l wordpress-theme/sanayeeweekly-menu-repair/sanayeeweekly-menu-repair.php
+          php -l wordpress-theme/sanayeeweekly-language-bar-fix/sanayeeweekly-language-bar-fix.php
       - name: Package WordPress theme and menu plugin
         run: |
           mkdir -p release-files
           cd wordpress-theme
           zip -qr ../release-files/Sanayeeweekly-WordPress-Theme.zip sanayeeweekly
           zip -qr ../release-files/Sanayeeweekly-Menu-Repair-Plugin.zip sanayeeweekly-menu-repair
+          zip -qr ../release-files/Sanayeeweekly-Language-Bar-Fix-Plugin.zip sanayeeweekly-language-bar-fix
       - name: Upload WordPress packages
         uses: actions/upload-artifact@v4
         with:

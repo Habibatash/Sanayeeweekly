@@ -1,0 +1,86 @@
+/* Sanayeeweekly language selector: keep it in the topbar above the logo/header. */
+.topbar {
+  position: relative !important;
+  z-index: 99990 !important;
+  isolation: isolate;
+  overflow: visible !important;
+}
+.topbar > .wrap,
+.topbar .wrap {
+  position: relative !important;
+  z-index: 99991 !important;
+  overflow: visible !important;
+}
+.top-tools,
+.lang-switch,
+.lang-switch.lang-gt,
+.topbar-languages {
+  position: relative !important;
+  z-index: 99992 !important;
+  overflow: visible !important;
+}
+.gtranslate_wrapper,
+.gt_switcher_wrapper,
+.gt_container,
+.gt_container--hustle,
+.gt_switcher,
+.gt_float_switcher,
+#gt_float_wrapper {
+  position: relative !important;
+  z-index: 99993 !important;
+  overflow: visible !important;
+}
+.gt_option,
+.gt_languages,
+.gt_options {
+  position: absolute !important;
+  z-index: 99999 !important;
+  max-height: min(60vh, 340px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+header.site-header {
+  position: relative !important;
+  z-index: 100 !important;
+  overflow: visible !important;
+}
+header.site-header .brand,
+header.site-header .navbar,
+header.site-header .navbar-in {
+  overflow: visible !important;
+}
+
+/* The shortcode selector stays compact and does not push the logo down. */
+.topbar .lang-switch.lang-gt,
+.topbar .lang-switch .gtranslate_wrapper {
+  display: inline-flex !important;
+  align-items: center !important;
+  max-width: min(190px, 48vw);
+}
+.topbar .gt_switcher {
+  max-width: min(190px, 48vw) !important;
+}
+.topbar .gt_selected a,
+.topbar .gt_switcher .gt_selected a {
+  min-height: 34px;
+  display: flex !important;
+  align-items: center !important;
+}
+@media (max-width: 760px) {
+  .topbar .wrap {
+    overflow: visible !important;
+  }
+  .top-tools {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+    max-width: 100%;
+  }
+  .topbar .gt_option,
+  .topbar .gt_languages,
+  .topbar .gt_options {
+    max-height: 52vh !important;
+  }
+}
