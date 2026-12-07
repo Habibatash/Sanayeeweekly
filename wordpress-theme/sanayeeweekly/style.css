@@ -3,7 +3,7 @@ Theme Name: Sanayeeweekly
 Theme URI: https://sanayeeweekly.wuaze.com/
 Author: Sanayeeweekly
 Description: د Sanayeeweekly لپاره مسلکي څوژبی RTL خبري قالب؛ د اوونیزې PDF اپلوډ او PWA ملاتړ.
-Version: 2.8.0
+Version: 2.9.0
 Requires at least: 6.0
 Tested up to: 7.1.5
 Requires PHP: 7.4
@@ -157,4 +157,41 @@ footer.site{margin-top:45px;background:#073954;color:#eef6f1;padding:34px 0 18px
  .today-date{font-size:9px;gap:1px 4px}
  .date-piece{font-size:9px}
  .language-trigger>.ps-kalima-flag{width:32px;height:22px;font-size:4.7px}
+}
+
+
+/* Calendar selector — extends the existing language control without changing the theme layout. */
+.topbar-selectors{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.calendar-dropdown{position:relative;display:inline-block;direction:rtl}
+.calendar-trigger{min-width:0}
+.calendar-symbol{font-family:"Noto Sans Arabic",Tahoma,sans-serif;font-size:13px}
+.calendar-options{min-width:155px}
+.calendar-choice{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:#18394b;text-align:right;font:600 12px "Noto Sans Arabic",Tahoma,sans-serif;cursor:pointer}
+.calendar-choice:hover,.calendar-choice[aria-pressed="true"]{background:#e4f3f8;color:#075985}
+.today-date{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.today-calendar-label{font-size:11px;font-weight:800;color:#bfe8f0}
+.today-calendar-value{font-size:12px}
+[data-theme="dark"] .calendar-choice{color:#e9f4f8}
+[data-theme="dark"] .calendar-choice:hover,[data-theme="dark"] .calendar-choice[aria-pressed="true"]{background:#244e61;color:#fff}
+[data-theme="dark"] .calendar-options{background:#17384a;border-color:#2b5062}
+.mobile-nav-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mobile-nav-tools .calendar-dropdown{margin:10px 0}
+.mobile-nav-tools .calendar-trigger{background:#075985;color:#fff;border-color:#075985}
+.mobile-nav-tools .calendar-options{top:auto;bottom:calc(100% + 8px);inset-inline-start:0}
+@media(max-width:900px){
+ .topbar-selectors{gap:5px}
+ .calendar-trigger{min-height:31px;padding:4px 7px;gap:5px;font-size:11px}
+ .calendar-symbol{width:20px;height:20px}
+ .today-date{font-size:10px;gap:4px}
+ .today-calendar-label{font-size:9px}
+ .today-calendar-value{font-size:10px}
+ .calendar-options{min-width:145px}
+}
+@media(max-width:420px){
+ .topbar-selectors{gap:4px;flex-wrap:nowrap}
+ .calendar-trigger{padding-inline:5px;font-size:10px}
+ .calendar-trigger .language-current{max-width:64px;overflow:hidden;text-overflow:ellipsis}
+ .today-calendar-label{display:none}
+ .today-calendar-value{font-size:9px}
+ .calendar-options{min-width:135px}
 }
