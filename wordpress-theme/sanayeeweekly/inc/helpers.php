@@ -185,7 +185,7 @@ function sanayeeweekly_video_html($url) {
     if ($id) return '<div class="video-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/' . esc_attr($id) . '" allowfullscreen title="' . esc_attr(sanayeeweekly_t('ویډیو')) . '"></iframe></div>';
     $safe = esc_url($url);
     if ($safe && preg_match('~\.(mp4|webm)(\?.*)?$~i', $safe)) return '<video class="video-file" controls preload="metadata" src="' . $safe . '"></video>';
-    return $safe ? '<p><a href="' . $safe . '" target="_blank" rel="noopener">' . esc_html(sanayeeweekly_t('ویډیو وګورئ')) . '</a></p>' : '';
+    return $safe ? '<p><a href="' . $safe . '">' . esc_html(sanayeeweekly_t('ویډیو وګورئ')) . '</a></p>' : '';
 }
 function sanayeeweekly_author_name($post_id) {
     $name = get_the_author_meta('display_name', (int) get_post_field('post_author', $post_id));

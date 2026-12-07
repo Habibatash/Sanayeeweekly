@@ -45,6 +45,7 @@ jobs:
           cd "$RUNNER_TEMP/sanayeeweekly-source"
           php -l wordpress-plugin/sanayeeweekly-admin-app/sanayeeweekly-admin-app.php
           php -l wordpress-plugin/sanayeeweekly-admin-app/admin-v2.php
+          find wordpress-theme/sanayeeweekly -name '*.php' -print0 | xargs -0 -n1 php -l
           mkdir -p "$RUNNER_TEMP/release"
           (cd wordpress-plugin && zip -qr "$RUNNER_TEMP/release/Sanayeeweekly-WordPress-Admin-App-Plugin-v1.1.0.zip" sanayeeweekly-admin-app)
 

@@ -27,7 +27,7 @@ get_header();
       <section class="weekly-pdf-download" aria-label="د اوونیزې PDF نسخه">
         <h2><?php echo esc_html(sanayeeweekly_t('د اوونیزې PDF نسخه')); ?></h2>
         <div class="weekly-actions">
-          <a class="btn" href="<?php echo esc_url($weekly_pdf_url); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html(sanayeeweekly_t('PDF ولولئ')); ?></a>
+          <a class="btn" href="<?php echo esc_url($weekly_pdf_url); ?>"><?php echo esc_html(sanayeeweekly_t('PDF ولولئ')); ?></a>
           <a class="btn btn-alt" href="<?php echo esc_url($weekly_pdf_url); ?>" download><?php echo esc_html(sanayeeweekly_t('PDF ډاونلوډ کړئ')); ?></a>
         </div>
       </section>

@@ -251,7 +251,12 @@ public class MainActivity extends Activity {
         String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(java.util.Locale.ROOT);
         // Keep all normal web links (including media/CDN redirects) inside the app WebView.
         // Opening them in an external app was the cause of the "no app to open link" message.
-        if ("https".equals(scheme) || "http".equals(scheme)) return false;
+        if ("https".equals(scheme)) return false;
+        if ("http".equals(scheme)) {
+            Uri secure = uri.buildUpon().scheme("https").build();
+            webView.loadUrl(secure.toString());
+            return true;
+        }
 
         try {
             if ("tel".equals(scheme)) {
