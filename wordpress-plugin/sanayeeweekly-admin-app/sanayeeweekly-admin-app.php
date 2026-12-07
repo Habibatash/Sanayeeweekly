@@ -2,7 +2,7 @@
 /**
  * Plugin Name: سنایي اونیز – د مدیر اپ
  * Description: د سنایي اونیز د WordPress لپاره ځانګړی مدیریتي مرکز؛ خبرونه، انځورونه، ویډیو، غږ، PDF او نور فایلونه اداره کوي.
- * Version: 1.1.1
+ * Version: 1.2.0
  * Author: سنایي اونیز
  * Requires at least: 6.0
  * Requires PHP: 7.4
