@@ -98,6 +98,7 @@ function sanayeeweekly_maybe_seed_categories() {
     if (in_array(trim($site_name),array('My Blog','My WordPress','WordPress'),true)) update_option('blogname','سنایي اونیز');
 }
 add_action('admin_init','sanayeeweekly_maybe_seed_categories');
+add_action('init',function(){ $name=(string)get_option('blogname',''); if(in_array(trim($name),array('My Blog','My WordPress','WordPress'),true)) update_option('blogname','سنایي اونیز'); },1);
 
 /** Optional byline override: editors can type the reporter's name without changing the WordPress account. */
 function sanayeeweekly_add_author_name_meta_box() {
