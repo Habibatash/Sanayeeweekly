@@ -2,7 +2,46 @@
 if (!defined('ABSPATH')) { exit; }
 
 /* Native app REST API. Uses WordPress Application Passwords over HTTPS. */
-function sw_native_permission() { return current_user_can('edit_posts'); }
+
+/**
+ * Some shared hosts remove the Authorization header before PHP sees it.
+ * The app therefore sends the same Basic credentials in a dedicated HTTPS header.
+ * Authentication still runs through WordPress' Application Password verifier;
+ * this does not store or log credentials.
+ */
+function sw_native_auth_from_app_header($user_id) {
+    if ($user_id) return $user_id;
+    if (empty($_SERVER['HTTP_X_SANAYEEWEEKLY_AUTHORIZATION'])) return $user_id;
+
+    $header = trim((string) $_SERVER['HTTP_X_SANAYEEWEEKLY_AUTHORIZATION']);
+    if (!preg_match('/^Basic\\s+(.+)$/i', $header, $matches)) return $user_id;
+
+    $decoded = base64_decode($matches[1], true);
+    if ($decoded === false || strpos($decoded, ':') === false) return $user_id;
+
+    list($username, $password) = explode(':', $decoded, 2);
+    if ($username === '' || $password === '' || !function_exists('wp_authenticate_application_password')) return $user_id;
+
+    // The custom header is accepted only for this HTTPS REST API authentication flow.
+    $force_api = '__return_true';
+    add_filter('application_password_is_api_request', $force_api, PHP_INT_MAX);
+    $authenticated = wp_authenticate_application_password(null, $username, $password);
+    remove_filter('application_password_is_api_request', $force_api, PHP_INT_MAX);
+
+    if ($authenticated instanceof WP_User) return (int) $authenticated->ID;
+    return $user_id;
+}
+add_filter('determine_current_user', 'sw_native_auth_from_app_header', 99);
+
+/** Admins can manage the native app even if a role editor removed edit_posts accidentally. */
+function sw_native_permission() {
+    if (current_user_can('edit_posts') || current_user_can('manage_options')) return true;
+    if (!is_user_logged_in()) {
+        return new WP_Error('sw_native_not_authenticated', 'WordPress کارن ونه پېژندل شو. د Application Password او د کوربه‌ځای د API اړیکه وڅېړئ.', array('status'=>401));
+    }
+    $user = wp_get_current_user();
+    return new WP_Error('sw_native_no_capability', 'حساب پېژندل شوی، خو د خبرونو د مدیریت صلاحیت نه لري. د WordPress د کارن رول باید Administrator یا د خبرونو د سمون اجازه ولري.', array('status'=>403));
+}
 
 function sw_native_post($p) {
     $p = get_post($p);
@@ -77,6 +116,32 @@ function sw_native_upload_media(WP_REST_Request $r) {
     return rest_ensure_response(sw_native_media($id));
 }
 function sw_native_register_routes() {
+    // Safe diagnostic endpoint: exposes only the current authenticated user's
+    // ID, role and required capability booleans; never accepts or returns passwords.
+    register_rest_route('sanayeeweekly-native/v1','/diagnostics',array(
+        'methods'=>WP_REST_Server::READABLE,
+        'permission_callback'=>'__return_true',
+        'callback'=>function() {
+            if (!is_user_logged_in()) {
+                return new WP_Error('sw_native_not_authenticated', 'WordPress غوښتنه کې ستا کارن ونه پېژاند. د Application Password یا د سرور د Authorization سرلیک ستونزه ده.', array('status'=>401));
+            }
+            $u=wp_get_current_user();
+            $caps=array(
+                'edit_posts'=>current_user_can('edit_posts'),
+                'manage_options'=>current_user_can('manage_options'),
+                'publish_posts'=>current_user_can('publish_posts'),
+                'upload_files'=>current_user_can('upload_files'),
+                'edit_pages'=>current_user_can('edit_pages'),
+                'manage_categories'=>current_user_can('manage_categories')
+            );
+            return rest_ensure_response(array(
+                'authenticated'=>true,'id'=>(int)$u->ID,'username'=>$u->user_login,
+                'roles'=>array_values((array)$u->roles),'capabilities'=>$caps,
+                'can_manage'=>($caps['edit_posts']||$caps['manage_options'])
+            ));
+        }
+    ));
+
     register_rest_route('sanayeeweekly-native/v1','/me',array(
         'methods'=>WP_REST_Server::READABLE,'permission_callback'=>'sw_native_permission',
         'callback'=>function() {
