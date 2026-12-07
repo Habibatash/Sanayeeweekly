@@ -14,7 +14,7 @@
     <div class="topbar-languages"><?php sanayeeweekly_language_switcher(); ?></div>
     <span class="today-date"><?php echo sanayeeweekly_hijri_date(); ?></span>
     <div class="topbar-actions">
-      <button class="theme-toggle" type="button" aria-label="<?php echo esc_attr(sanayeeweekly_t('د ورځې او شپې بڼه')); ?>" aria-pressed="false"><span aria-hidden="true">◐</span></button>
+      <button class="theme-toggle" type="button" aria-label="<?php echo esc_attr(sanayeeweekly_t('د ورځې او شپې بڼه')); ?>" aria-pressed="false"><span data-theme-icon aria-hidden="true">◐</span></button>
     </div>
   </div>
 </div>
