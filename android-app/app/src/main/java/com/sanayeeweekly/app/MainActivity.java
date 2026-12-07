@@ -56,67 +56,22 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.rgb(8, 42, 62));
         getWindow().setNavigationBarColor(Color.rgb(8, 42, 62));
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.WHITE);
+        // Afghan Voice-style shell: one full-screen WebView. Navigation is handled
+        // by the Pashto right-side drawer inside the WordPress admin page.
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.rgb(242, 246, 250));
 
-        LinearLayout heading = new LinearLayout(this);
-        heading.setOrientation(LinearLayout.VERTICAL);
-        heading.setPadding(dp(16), dp(10), dp(16), dp(9));
-        heading.setBackgroundColor(Color.rgb(8, 42, 62));
-
-        TextView title = new TextView(this);
-        title.setText("سنایي اونیز — د مدیر اپ");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(17);
-        title.setGravity(Gravity.RIGHT);
-        title.setTextDirection(View.TEXT_DIRECTION_RTL);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        heading.addView(title, new LinearLayout.LayoutParams(-1, -2));
-
-        TextView subtitle = new TextView(this);
-        subtitle.setText("د خپل حساب له لارې د خپرونو مدیریت");
-        subtitle.setTextColor(Color.rgb(205, 225, 235));
-        subtitle.setTextSize(11);
-        subtitle.setGravity(Gravity.RIGHT);
-        subtitle.setTextDirection(View.TEXT_DIRECTION_RTL);
-        LinearLayout.LayoutParams subtitleParams = new LinearLayout.LayoutParams(-1, -2);
-        subtitleParams.topMargin = dp(3);
-        heading.addView(subtitle, subtitleParams);
-        root.addView(heading, new LinearLayout.LayoutParams(-1, -2));
-
-        LinearLayout nav = new LinearLayout(this);
-        nav.setOrientation(LinearLayout.VERTICAL);
-        nav.setPadding(dp(5), dp(6), dp(5), dp(6));
-        nav.setBackgroundColor(Color.rgb(238, 246, 248));
-        nav.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-
-        LinearLayout navRow1 = new LinearLayout(this);
-        navRow1.setOrientation(LinearLayout.HORIZONTAL);
-        navRow1.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        LinearLayout navRow2 = new LinearLayout(this);
-        navRow2.setOrientation(LinearLayout.HORIZONTAL);
-        navRow2.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-
-        addAdminButton(navRow1, "کورپاڼه", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=home");
-        addAdminButton(navRow1, "نوی خبر", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=publish");
-        addAdminButton(navRow1, "خبرونه", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=posts");
-        addAdminButton(navRow2, "پاڼې", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=pages");
-        addAdminButton(navRow2, "رسنۍ او فایلونه", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=media");
-        addAdminButton(navRow2, "کټګورۍ", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=categories");
-        nav.addView(navRow1, new LinearLayout.LayoutParams(-1, -2));
-        nav.addView(navRow2, new LinearLayout.LayoutParams(-1, -2));
-        root.addView(nav, new LinearLayout.LayoutParams(-1, -2));
+        webView = new WebView(this);
+        webView.setBackgroundColor(Color.rgb(242, 246, 250));
+        root.addView(webView, new FrameLayout.LayoutParams(-1, -1));
 
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
-        root.addView(progress, new LinearLayout.LayoutParams(-1, dp(3)));
+        progress.setProgress(0);
+        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(22, 119, 184)));
+        root.addView(progress, new FrameLayout.LayoutParams(-1, dp(3), Gravity.TOP));
 
-        webView = new WebView(this);
-        root.addView(webView, new LinearLayout.LayoutParams(-1, 0, 1f));
-        FrameLayout appFrame = new FrameLayout(this);
-        appFrame.addView(root, new FrameLayout.LayoutParams(-1, -1));
-        appFrame.setOnApplyWindowInsetsListener((view, insets) -> {
+        root.setOnApplyWindowInsetsListener((view, insets) -> {
             int topInset;
             int bottomInset;
             if (Build.VERSION.SDK_INT >= 30) {
@@ -127,38 +82,57 @@ public class MainActivity extends Activity {
                 topInset = insets.getSystemWindowInsetTop();
                 bottomInset = insets.getSystemWindowInsetBottom();
             }
-            root.setPadding(0, topInset, 0, bottomInset);
+            view.setPadding(0, topInset, 0, bottomInset);
             return insets;
         });
+
         View welcomeSplash = buildWelcomeSplash();
-        appFrame.addView(welcomeSplash, new FrameLayout.LayoutParams(-1, -1));
-        setContentView(appFrame);
+        root.addView(welcomeSplash, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
         settings.setLoadsImagesAutomatically(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setSupportMultipleWindows(false);
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
-        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        settings.setSupportMultipleWindows(false);
+        settings.setGeolocationEnabled(false);
+        settings.setMediaPlaybackRequiresUserGesture(true);
 
-        CookieManager.getInstance().setAcceptCookie(true);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, false);
+        CookieManager cookies = CookieManager.getInstance();
+        cookies.setAcceptCookie(true);
+        cookies.setAcceptThirdPartyCookies(webView, false);
 
         webView.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return openExternalIfNeeded(request.getUrl());
             }
-
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 return openExternalIfNeeded(Uri.parse(url));
             }
-
-            @Override public void onReceivedError(WebView view, android.webkit.WebResourceRequest request,
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                progress.setVisibility(View.VISIBLE);
+                progress.setProgress(5);
+            }
+            @Override public void onPageFinished(WebView view, String url) {
+                progress.setVisibility(View.GONE);
+                CookieManager.getInstance().flush();
+            }
+            @Override public void onReceivedError(WebView view, WebResourceRequest request,
                     android.webkit.WebResourceError error) {
-                if (request.isForMainFrame()) {
-                    Toast.makeText(MainActivity.this, "پاڼه نه پرانیستل کېږي. انټرنېټ وګورئ او بیا هڅه وکړئ.", Toast.LENGTH_LONG).show();
+                if (request != null && request.isForMainFrame()) {
+                    progress.setVisibility(View.GONE);
+                    Toast.makeText(MainActivity.this,
+                            "پاڼه نه پرانیستل کېږي؛ انټرنېټ وګورئ او بیا هڅه وکړئ.",
+                            Toast.LENGTH_LONG).show();
                 }
             }
         });
@@ -168,20 +142,20 @@ public class MainActivity extends Activity {
                 progress.setProgress(value);
                 progress.setVisibility(value >= 100 ? View.GONE : View.VISIBLE);
             }
-
             @Override public boolean onShowFileChooser(WebView view,
                     ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
                 Intent intent = buildFilePickerIntent(params);
                 try {
-                    startActivityForResult(Intent.createChooser(intent, "فایل وټاکئ"), FILE_REQUEST);
+                    startActivityForResult(Intent.createChooser(intent, "انځور یا فایل وټاکئ"), FILE_REQUEST);
+                    return true;
                 } catch (ActivityNotFoundException e) {
                     fileCallback = null;
-                    Toast.makeText(MainActivity.this, "د فایل ټاکلو اپ نشته.", Toast.LENGTH_SHORT).show();
+                    callback.onReceiveValue(null);
+                    Toast.makeText(MainActivity.this, "د فایل ټاکلو اپ ونه موندل شو.", Toast.LENGTH_LONG).show();
                     return false;
                 }
-                return true;
             }
         });
 
@@ -189,9 +163,8 @@ public class MainActivity extends Activity {
             downloadFile(url, userAgent, disposition, mimeType);
         });
 
-        // The app always opens the WordPress administration area, not the public news homepage.
-        if (state != null && webView.restoreState(state) != null) {
-            // Keep the current admin screen after an orientation or process recreation.
+        if (state != null && webView.restoreState(state) != null && webView.getUrl() != null) {
+            // Restore current admin page and keep existing WordPress login cookies.
         } else {
             webView.loadUrl(siteRoot() + "/wp-admin/admin.php?page=sanayeeweekly-admin-app");
         }
@@ -457,6 +430,10 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+            return;
+        }
         long now = System.currentTimeMillis();
         if (now - lastBackPress < 2000L) {
             // Close the app without sending a WordPress logout request or clearing WebView cookies.
