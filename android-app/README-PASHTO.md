@@ -1,8 +1,30 @@
-# د Sanayeeweekly Android اپ
+# Sanayeeweekly — د WordPress مدیر Android اپ
 
-دا Android اپ د Sanayeeweekly عامه وېب‌پاڼه د Android WebView له لارې پرانیزي.
-- Java 17، Android SDK 36، Build Tools 35.0.0 او Gradle 8.14.8 کاروي.
-- اپ د HTTPS Sanayeeweekly ویب‌پاڼې پر بنسټ جوړېږي.
-- اپ عامه کورپاڼه پرانیزي؛ د WordPress مدیریت پینل نه دی.
-- د خبر فورمو لپاره د فایل ټاکونکی او د PDF download ملاتړ لري.
-- د iPhone لپاره د Safari له لارې وېب‌اپ نصب کړئ: Share > Add to Home Screen. د App Store اصلي IPA جلا macOS/Xcode او Apple signing ته اړتیا لري.
+دا د عامو لوستونکو اپ نه دی. دا اپ د افغان غږ د اصلي Android اداري اپ د کارن‌بهیر په بڼه جوړ شوی: WordPress خپله د کارن‌نوم، پټنوم، Login Session او صلاحیتونه اداره کوي؛ Android WebView د فایل ټاکلو کړکۍ برابروي او د څو فایلونو ټاکل ملاتړ کوي.
+
+## د لومړي ځل اړین ګام: د WordPress پلګین نصب
+
+۱. په WordPress کې Plugins → Add New Plugin → Upload Plugin ته لاړ شئ.
+۲. د Sanayeeweekly Admin App پلګین ZIP نصب او فعال کړئ.
+۳. Android اپ خلاص کړئ؛ د WordPress کارن‌نوم او پټنوم ولیکئ.
+۴. له بریالي ننوتلو وروسته د «د مدیر اپ» ځانګړی مرکز خلاصېږي.
+
+## د اپ ځانګړنې
+
+- د مدیر Dashboard او چټک مدیریت.
+- د خبر سرلیک، متن، کټګوري، مسوده، خپرول او د مدیر تایید ته لېږل.
+- د خبر اصلي انځور جلا ټاکل.
+- په یوه وار د څو انځورونو، ویډیوګانو، غږیزو فایلونو، PDF، Word، Excel، PowerPoint، TXT، CSV او ZIP فایلونو ټاکل او پورته کول.
+- د اوونیزې کټګورۍ لومړنی PDF له خبر سره تړل.
+- د رسنیو کتابتون، پاڼې، کټګورۍ، مېنو او د کاروونکو د مدیریت چټکې لارې.
+
+## امنیت
+
+- ننوتل د WordPress اصلي Login له لارې کېږي.
+- اپ هېڅ کارن‌نوم/پټنوم په خپله نه ذخیره کوي.
+- د خپرولو، اپلوډ، پاڼو او کارنانو واکونه د WordPress د رول او صلاحیت له مخې دي.
+- یوازې HTTPS منل کېږي.
+
+## Build
+
+GitHub Actions د Java 17، Android SDK 36، Android Gradle Plugin 8.13.2 او Gradle 8.14.8 په کارولو APK جوړوي.

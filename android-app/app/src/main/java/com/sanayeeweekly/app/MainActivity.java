@@ -79,12 +79,14 @@ public class MainActivity extends Activity {
         nav.setGravity(Gravity.CENTER_VERTICAL);
         nav.setPadding(dp(8), dp(7), dp(8), dp(7));
         nav.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        addAdminButton(nav, "ډشبورډ", "/wp-admin/");
-        addAdminButton(nav, "نوی خبر", "/wp-admin/post-new.php");
-        addAdminButton(nav, "ټول خبرونه", "/wp-admin/edit.php");
-        addAdminButton(nav, "رسنۍ / PDF", "/wp-admin/upload.php");
-        addAdminButton(nav, "پاڼې", "/wp-admin/edit.php?post_type=page");
-        addAdminButton(nav, "کټګورۍ", "/wp-admin/edit-tags.php?taxonomy=category");
+        addAdminButton(nav, "ډشبورډ", "/wp-admin/admin.php?page=sanayeeweekly-admin-app");
+        addAdminButton(nav, "نوی خبر", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=publish");
+        addAdminButton(nav, "ټول خبرونه", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=posts");
+        addAdminButton(nav, "رسنۍ / PDF", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=media");
+        addAdminButton(nav, "پاڼې", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=pages");
+        addAdminButton(nav, "کټګورۍ", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=categories");
+        addAdminButton(nav, "مېنو", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=menus");
+        addAdminButton(nav, "کارنان", "/wp-admin/admin.php?page=sanayeeweekly-admin-app&tab=users");
         navScroll.addView(nav);
         root.addView(navScroll, new LinearLayout.LayoutParams(-1, -2));
 
@@ -128,9 +130,7 @@ public class MainActivity extends Activity {
                     ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
-                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("*/*");
+                Intent intent = buildFilePickerIntent(params);
                 try {
                     startActivityForResult(Intent.createChooser(intent, "فایل وټاکئ"), FILE_REQUEST);
                 } catch (ActivityNotFoundException e) {
@@ -155,7 +155,62 @@ public class MainActivity extends Activity {
         if (state != null && webView.restoreState(state) != null) {
             // Keep the current admin screen after an orientation or process recreation.
         } else {
-            webView.loadUrl(siteRoot() + "/wp-admin/");
+            webView.loadUrl(siteRoot() + "/wp-admin/admin.php?page=sanayeeweekly-admin-app");
+        }
+    }
+
+    private Intent buildFilePickerIntent(WebChromeClient.FileChooserParams params) {
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        if (params == null) return intent;
+        String[] accepts = params.getAcceptTypes();
+        java.util.ArrayList<String> mimeTypes = new java.util.ArrayList<>();
+        if (accepts != null) {
+            for (String group : accepts) {
+                if (group == null) continue;
+                for (String raw : group.split(",")) {
+                    String value = raw.trim().toLowerCase(java.util.Locale.ROOT);
+                    if (value.isEmpty()) continue;
+                    String mime = value.contains("/") ? value : mimeFromExtension(value);
+                    if (mime != null && !mimeTypes.contains(mime)) mimeTypes.add(mime);
+                }
+            }
+        }
+        if (mimeTypes.size() == 1) intent.setType(mimeTypes.get(0));
+        else if (!mimeTypes.isEmpty()) {
+            intent.setType("*/*");
+            intent.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes.toArray(new String[0]));
+        }
+        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,
+                params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE);
+        return intent;
+    }
+
+    private String mimeFromExtension(String ext) {
+        switch (ext) {
+            case ".jpg": case ".jpeg": return "image/jpeg";
+            case ".png": return "image/png";
+            case ".webp": return "image/webp";
+            case ".gif": return "image/gif";
+            case ".mp4": return "video/mp4";
+            case ".webm": return "video/webm";
+            case ".mov": return "video/quicktime";
+            case ".mp3": return "audio/mpeg";
+            case ".m4a": return "audio/mp4";
+            case ".wav": return "audio/wav";
+            case ".ogg": return "audio/ogg";
+            case ".pdf": return "application/pdf";
+            case ".doc": return "application/msword";
+            case ".docx": return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+            case ".xls": return "application/vnd.ms-excel";
+            case ".xlsx": return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            case ".ppt": return "application/vnd.ms-powerpoint";
+            case ".pptx": return "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+            case ".csv": return "text/csv";
+            case ".txt": return "text/plain";
+            case ".zip": return "application/zip";
+            default: return null;
         }
     }
 
@@ -209,7 +264,16 @@ public class MainActivity extends Activity {
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == FILE_REQUEST && fileCallback != null) {
-            Uri[] result = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+            Uri[] result = null;
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    int count = data.getClipData().getItemCount();
+                    result = new Uri[count];
+                    for (int i = 0; i < count; i++) result[i] = data.getClipData().getItemAt(i).getUri();
+                } else if (data.getData() != null) {
+                    result = new Uri[]{data.getData()};
+                }
+            }
             fileCallback.onReceiveValue(result);
             fileCallback = null;
         }

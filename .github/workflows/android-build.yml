@@ -1,99 +1,103 @@
-name: Sanayeeweekly Android APK Build
+name: Sanayeeweekly Admin App — Build APK and WordPress Plugin
 
 on:
   push:
     branches: [main]
     paths:
       - 'android-app/**'
+      - 'wordpress-plugin/**'
       - '.github/workflows/android-build.yml'
   workflow_dispatch:
-    inputs:
-      site_url:
-        description: 'Sanayeeweekly HTTPS website address'
-        required: false
-        default: 'https://sanayeeweekly.wuaze.com'
-        type: string
 
 permissions:
   contents: write
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  build-android:
-    name: Build Sanayeeweekly WordPress Admin App
+  build-admin-app:
+    name: Build Sanayeeweekly WordPress Admin APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Clone source and build admin APK
-        shell: bash
-        env:
-          INPUT_SITE_URL: ${{ github.event.inputs.site_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Clone source
         run: |
           set -Eeuo pipefail
+          git clone --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/sanayeeweekly-source"
+          cd "$RUNNER_TEMP/sanayeeweekly-source"
+          git checkout "$GITHUB_SHA"
 
-          SITE_URL="$INPUT_SITE_URL"
-          if [[ -z "$SITE_URL" ]]; then SITE_URL="https://sanayeeweekly.wuaze.com"; fi
-          if [[ "$SITE_URL" != https://* ]]; then
-            echo "The site URL must use HTTPS." >&2
-            exit 1
-          fi
-          echo "Building Sanayeeweekly WordPress Admin App for: $SITE_URL"
-
+      - name: Prepare Android SDK and WordPress plugin package
+        run: |
+          set -Eeuo pipefail
           export JAVA_HOME="$JAVA_HOME_17_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
           export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
-
           java -version
-          echo "Android SDK: $ANDROID_HOME"
-          ls "$ANDROID_HOME/platforms"
-          ls "$ANDROID_HOME/build-tools"
-
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager 2>/dev/null | head -n 1 || true)"
           if [[ -n "$SDKMANAGER" ]]; then
             yes | "$SDKMANAGER" --licenses >/dev/null || true
             "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
           fi
+          cd "$RUNNER_TEMP/sanayeeweekly-source"
+          php -l wordpress-plugin/sanayeeweekly-admin-app/sanayeeweekly-admin-app.php
+          mkdir -p "$RUNNER_TEMP/release"
+          (cd wordpress-plugin && zip -qr "$RUNNER_TEMP/release/Sanayeeweekly-WordPress-Admin-App-Plugin-v1.0.0.zip" sanayeeweekly-admin-app)
 
-          SRC_DIR="$RUNNER_TEMP/sanayeeweekly-source"
-          rm -rf "$SRC_DIR"
-          git clone --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" "$SRC_DIR"
-
+      - name: Download Gradle 8.14.8
+        run: |
+          set -Eeuo pipefail
           GRADLE_VERSION="8.14.8"
-          GRADLE_HOME="$RUNNER_TEMP/gradle-$GRADLE_VERSION"
-          if [[ ! -x "$GRADLE_HOME/bin/gradle" ]]; then
-            curl --fail --location --retry 3 "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip" -o "$RUNNER_TEMP/gradle.zip"
-            mkdir -p "$RUNNER_TEMP/gradle-unpack"
-            unzip -q -o "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP/gradle-unpack"
-            mv "$RUNNER_TEMP/gradle-unpack/gradle-$GRADLE_VERSION" "$GRADLE_HOME"
-          fi
+          curl --fail --location --retry 3 "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip" -o "$RUNNER_TEMP/gradle.zip"
+          mkdir -p "$RUNNER_TEMP/gradle-unpack"
+          unzip -q -o "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP/gradle-unpack"
+          echo "GRADLE_HOME=$RUNNER_TEMP/gradle-unpack/gradle-$GRADLE_VERSION" >> "$GITHUB_ENV"
 
-          cd "$SRC_DIR/android-app"
-          "$GRADLE_HOME/bin/gradle" --no-daemon --stacktrace -PsiteUrl="$SITE_URL" assembleDebug
-
-          APK="$SRC_DIR/android-app/app/build/outputs/apk/debug/app-debug.apk"
+      - name: Build Android APK
+        run: |
+          set -Eeuo pipefail
+          export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+          export PATH="$JAVA_HOME/bin:$GRADLE_HOME/bin:$PATH"
+          java -version
+          gradle --version
+          cd "$RUNNER_TEMP/sanayeeweekly-source/android-app"
+          gradle --no-daemon --stacktrace assembleDebug
+          APK="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          ls -lh "$APK"
-          sha256sum "$APK"
+          cp "$APK" "$RUNNER_TEMP/release/Sanayeeweekly-Admin-Android-v1.2.0.apk"
+          ls -lh "$RUNNER_TEMP/release"/*
+          sha256sum "$RUNNER_TEMP/release/Sanayeeweekly-Admin-Android-v1.2.0.apk"
 
-          ASSET="Sanayeeweekly-Admin-Android-v1.1.0-build-$GITHUB_RUN_NUMBER.apk"
-          APK_B64="$(base64 -w 0 "$APK")"
-          PAYLOAD="$(jq -n \
-            --arg message "Publish Sanayeeweekly Admin Android APK build $GITHUB_RUN_NUMBER" \
-            --arg content "$APK_B64" \
-            --arg branch "main" \
-            '{message:$message, content:$content, branch:$branch}')"
-
-          RESPONSE="$(curl --fail-with-body --silent --show-error --location \
-            -X PUT \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            -H "Content-Type: application/json" \
-            --data "$PAYLOAD" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/downloads/$ASSET")"
-
-          DOWNLOAD_URL="$(printf '%s' "$RESPONSE" | jq -r '.content.download_url')"
-          test -n "$DOWNLOAD_URL" && test "$DOWNLOAD_URL" != "null"
-          echo "APK_DOWNLOAD_URL=$DOWNLOAD_URL" >> "$GITHUB_OUTPUT"
-          echo "Direct admin APK download: $DOWNLOAD_URL"
+      - name: Publish plugin ZIP and Android APK to repository downloads
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -Eeuo pipefail
+          upload_file() {
+            local source_file="$1"
+            local repo_path="$2"
+            local message="$3"
+            local encoded payload response url
+            encoded="$(base64 -w 0 "$source_file")"
+            payload="$(jq -n --arg message "$message" --arg content "$encoded" --arg branch "main" '{message:$message,content:$content,branch:$branch}')"
+            url="https://api.github.com/repos/$GITHUB_REPOSITORY/contents/$repo_path"
+            response="$(curl --fail-with-body --silent --show-error --location \
+              -X PUT \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              -H "Content-Type: application/json" \
+              --data "$payload" "$url")"
+            printf '%s' "$response" | jq -e '.content.download_url' >/dev/null
+            printf '%s\n' "$(printf '%s' "$response" | jq -r '.content.download_url')"
+          }
+          PLUGIN_ASSET="Sanayeeweekly-WordPress-Admin-App-Plugin-v1.0.0-build-$GITHUB_RUN_NUMBER.zip"
+          APK_ASSET="Sanayeeweekly-Admin-Android-v1.2.0-build-$GITHUB_RUN_NUMBER.apk"
+          PLUGIN_URL="$(upload_file "$RUNNER_TEMP/release/Sanayeeweekly-WordPress-Admin-App-Plugin-v1.0.0.zip" "downloads/$PLUGIN_ASSET" "Publish Sanayeeweekly Admin plugin build $GITHUB_RUN_NUMBER")"
+          APK_URL="$(upload_file "$RUNNER_TEMP/release/Sanayeeweekly-Admin-Android-v1.2.0.apk" "downloads/$APK_ASSET" "Publish Sanayeeweekly Admin Android APK build $GITHUB_RUN_NUMBER")"
+          echo "## Sanayeeweekly Admin App build succeeded" >> "$GITHUB_STEP_SUMMARY"
+          echo "- WordPress plugin: [$PLUGIN_ASSET]($PLUGIN_URL)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Android APK: [$APK_ASSET]($APK_URL)" >> "$GITHUB_STEP_SUMMARY"
