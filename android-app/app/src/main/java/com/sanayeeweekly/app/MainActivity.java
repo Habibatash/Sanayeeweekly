@@ -3,8 +3,11 @@ package com.sanayeeweekly.app;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
@@ -16,7 +19,10 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
@@ -24,20 +30,72 @@ public class MainActivity extends Activity {
     private ProgressBar progress;
     private ValueCallback<Uri[]> fileCallback;
     private static final int FILE_REQUEST = 4102;
-    private String siteRoot() { return BuildConfig.SITE_URL.replaceAll("/+$", ""); }
+
+    private String siteRoot() {
+        return BuildConfig.SITE_URL.replaceAll("/+$", "");
+    }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(0xFF080808);
-        getWindow().setNavigationBarColor(0xFF080808);
-        FrameLayout root = new FrameLayout(this);
-        webView = new WebView(this);
+        getWindow().setStatusBarColor(Color.rgb(8, 42, 62));
+        getWindow().setNavigationBarColor(Color.rgb(8, 42, 62));
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.WHITE);
+
+        LinearLayout heading = new LinearLayout(this);
+        heading.setOrientation(LinearLayout.VERTICAL);
+        heading.setPadding(dp(16), dp(10), dp(16), dp(9));
+        heading.setBackgroundColor(Color.rgb(8, 42, 62));
+
+        TextView title = new TextView(this);
+        title.setText("Sanayeeweekly — د مدیر اپ");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(17);
+        title.setGravity(Gravity.RIGHT);
+        title.setTextDirection(View.TEXT_DIRECTION_RTL);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        heading.addView(title, new LinearLayout.LayoutParams(-1, -2));
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("د WordPress د کارن‌نوم او پټنوم له لارې ننوتل");
+        subtitle.setTextColor(Color.rgb(205, 225, 235));
+        subtitle.setTextSize(11);
+        subtitle.setGravity(Gravity.RIGHT);
+        subtitle.setTextDirection(View.TEXT_DIRECTION_RTL);
+        LinearLayout.LayoutParams subtitleParams = new LinearLayout.LayoutParams(-1, -2);
+        subtitleParams.topMargin = dp(3);
+        heading.addView(subtitle, subtitleParams);
+        root.addView(heading, new LinearLayout.LayoutParams(-1, -2));
+
+        HorizontalScrollView navScroll = new HorizontalScrollView(this);
+        navScroll.setHorizontalScrollBarEnabled(false);
+        navScroll.setFillViewport(false);
+        navScroll.setBackgroundColor(Color.rgb(238, 246, 248));
+        navScroll.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        LinearLayout nav = new LinearLayout(this);
+        nav.setOrientation(LinearLayout.HORIZONTAL);
+        nav.setGravity(Gravity.CENTER_VERTICAL);
+        nav.setPadding(dp(8), dp(7), dp(8), dp(7));
+        nav.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        addAdminButton(nav, "ډشبورډ", "/wp-admin/");
+        addAdminButton(nav, "نوی خبر", "/wp-admin/post-new.php");
+        addAdminButton(nav, "ټول خبرونه", "/wp-admin/edit.php");
+        addAdminButton(nav, "رسنۍ / PDF", "/wp-admin/upload.php");
+        addAdminButton(nav, "پاڼې", "/wp-admin/edit.php?post_type=page");
+        addAdminButton(nav, "کټګورۍ", "/wp-admin/edit-tags.php?taxonomy=category");
+        navScroll.addView(nav);
+        root.addView(navScroll, new LinearLayout.LayoutParams(-1, -2));
+
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3));
-        p.gravity = android.view.Gravity.TOP;
-        root.addView(webView, new FrameLayout.LayoutParams(-1,-1));
-        root.addView(progress,p);
+        progress.setMax(100);
+        root.addView(progress, new LinearLayout.LayoutParams(-1, dp(3)));
+
+        webView = new WebView(this);
+        root.addView(webView, new LinearLayout.LayoutParams(-1, 0, 1f));
         setContentView(root);
+
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -45,54 +103,137 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setSupportMultipleWindows(false);
+
         CookieManager.getInstance().setAcceptCookie(true);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(webView,false);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, false);
+
         webView.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri uri = request.getUrl();
-                String host = uri.getHost() == null ? "" : uri.getHost();
-                String ownHost = Uri.parse(siteRoot()).getHost();
-                if ("https".equalsIgnoreCase(uri.getScheme()) && ownHost != null && ownHost.equalsIgnoreCase(host)) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
-                catch (ActivityNotFoundException e) { Toast.makeText(MainActivity.this,"د لینک د پرانیستلو اپ نشته.",Toast.LENGTH_SHORT).show(); }
-                return true;
+                return openExternalIfNeeded(request.getUrl());
+            }
+
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return openExternalIfNeeded(Uri.parse(url));
             }
         });
+
         webView.setWebChromeClient(new WebChromeClient() {
-            @Override public void onProgressChanged(WebView view,int value) { progress.setProgress(value); progress.setVisibility(value >= 100 ? View.GONE : View.VISIBLE); }
-            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+            @Override public void onProgressChanged(WebView view, int value) {
+                progress.setProgress(value);
+                progress.setVisibility(value >= 100 ? View.GONE : View.VISIBLE);
+            }
+
+            @Override public boolean onShowFileChooser(WebView view,
+                    ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("*/*");
-                try { startActivityForResult(Intent.createChooser(intent,"فایل وټاکئ"),FILE_REQUEST); }
-                catch (ActivityNotFoundException e) { fileCallback = null; return false; }
+                try {
+                    startActivityForResult(Intent.createChooser(intent, "فایل وټاکئ"), FILE_REQUEST);
+                } catch (ActivityNotFoundException e) {
+                    fileCallback = null;
+                    Toast.makeText(MainActivity.this, "د فایل ټاکلو اپ نشته.", Toast.LENGTH_SHORT).show();
+                    return false;
+                }
                 return true;
             }
         });
-        webView.setDownloadListener((url,ua,disposition,mime,size) -> {
-            try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url))); }
-            catch (ActivityNotFoundException e) { Toast.makeText(this,"د فایل د ښکته کولو اپ نشته.",Toast.LENGTH_LONG).show(); }
+
+        webView.setDownloadListener((url, userAgent, disposition, mimeType, contentLength) -> {
+            try {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                startActivity(intent);
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, "د فایل د ښکته کولو اپ نشته.", Toast.LENGTH_LONG).show();
+            }
         });
-        if (state != null) webView.restoreState(state);
-        if (webView.getUrl() == null) webView.loadUrl(siteRoot() + "/");
-    }
-    private int dp(int n) { return (int)(n * getResources().getDisplayMetrics().density); }
-    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data) {
-        super.onActivityResult(requestCode,resultCode,data);
-        if (requestCode == FILE_REQUEST && fileCallback != null) {
-            Uri[] result = WebChromeClient.FileChooserParams.parseResult(resultCode,data);
-            fileCallback.onReceiveValue(result); fileCallback = null;
+
+        // The app always opens the WordPress administration area, not the public news homepage.
+        if (state != null && webView.restoreState(state) != null) {
+            // Keep the current admin screen after an orientation or process recreation.
+        } else {
+            webView.loadUrl(siteRoot() + "/wp-admin/");
         }
     }
-    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); webView.saveState(out); }
-    @Override public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack(); else super.onBackPressed();
+
+    private void addAdminButton(LinearLayout nav, String label, String path) {
+        TextView button = new TextView(this);
+        button.setText(label);
+        button.setTextColor(Color.rgb(8, 55, 72));
+        button.setTextSize(12);
+        button.setTypeface(null, android.graphics.Typeface.BOLD);
+        button.setGravity(Gravity.CENTER);
+        button.setPadding(dp(14), dp(9), dp(14), dp(9));
+        button.setBackground(rounded(Color.WHITE, dp(18), Color.rgb(210, 226, 231)));
+        button.setClickable(true);
+        button.setFocusable(true);
+        button.setOnClickListener(v -> {
+            if (webView != null) webView.loadUrl(siteRoot() + path);
+        });
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, -2);
+        params.leftMargin = dp(5);
+        params.rightMargin = dp(5);
+        nav.addView(button, params);
     }
+
+    private GradientDrawable rounded(int color, int radius, int strokeColor) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(color);
+        drawable.setCornerRadius(radius);
+        drawable.setStroke(dp(1), strokeColor);
+        return drawable;
+    }
+
+    private boolean openExternalIfNeeded(Uri uri) {
+        String host = uri.getHost() == null ? "" : uri.getHost();
+        String ownHost = Uri.parse(siteRoot()).getHost();
+        if ("https".equalsIgnoreCase(uri.getScheme())
+                && ownHost != null && ownHost.equalsIgnoreCase(host)) {
+            return false;
+        }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "د لینک د پرانیستلو اپ نشته.", Toast.LENGTH_SHORT).show();
+        }
+        return true;
+    }
+
+    private int dp(int n) {
+        return (int) (n * getResources().getDisplayMetrics().density);
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == FILE_REQUEST && fileCallback != null) {
+            Uri[] result = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+            fileCallback.onReceiveValue(result);
+            fileCallback = null;
+        }
+    }
+
+    @Override protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        if (webView != null) webView.saveState(out);
+    }
+
+    @Override public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) webView.goBack();
+        else super.onBackPressed();
+    }
+
     @Override protected void onDestroy() {
-        if (fileCallback != null) { fileCallback.onReceiveValue(null); fileCallback = null; }
-        if (webView != null) { webView.stopLoading(); webView.destroy(); }
+        if (fileCallback != null) {
+            fileCallback.onReceiveValue(null);
+            fileCallback = null;
+        }
+        if (webView != null) {
+            webView.stopLoading();
+            webView.destroy();
+        }
         super.onDestroy();
     }
 }
