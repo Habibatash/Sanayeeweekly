@@ -4,7 +4,7 @@
  * @package Sanayeeweekly
  */
 if (!defined('ABSPATH')) { exit; }
-define('SANAYEEWEEKLY_VERSION', '3.0.0');
+define('SANAYEEWEEKLY_VERSION', '3.1.0');
 require_once get_template_directory() . '/inc/helpers.php';
 require_once get_template_directory() . '/inc/admin.php';
 require_once get_template_directory() . '/inc/pwa.php';
@@ -125,3 +125,15 @@ function sanayeeweekly_hide_frontend_admin_bar($show) {
     return is_admin() ? $show : false;
 }
 add_filter('show_admin_bar', 'sanayeeweekly_hide_frontend_admin_bar', 99);
+
+
+/**
+ * GTranslate paid subdirectory URLs are unavailable when the subscription expires.
+ * Explain the free widget setting to administrators; do not redirect visitors to the paid proxy.
+ */
+function sanayeeweekly_gtranslate_admin_notice() {
+    if (!current_user_can('manage_options') || !function_exists('is_plugin_active')) return;
+    if (!is_plugin_active('gtranslate/gtranslate.php')) return;
+    echo '<div class="notice notice-warning"><p><strong>د ژبو د ژباړې یادونه:</strong> د GTranslate په Settings → GTranslate کې د <em>Sub-directory URL structure</em> او <em>URL Translation</em> انتخابونه بند کړئ او د شرایطو د پوره کېدو په صورت کې د Free widget حالت وکاروئ. د ختم شوي ګډون پیسې‌ورکوونکي ژبې لینکونه 402 تېروتنه ښيي.</p></div>';
+}
+add_action('admin_notices', 'sanayeeweekly_gtranslate_admin_notice');
