@@ -19,11 +19,11 @@ permissions:
 
 jobs:
   build-android:
-    name: Build and publish Sanayeeweekly APK
+    name: Build Sanayeeweekly WordPress Admin App
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Clone source and build APK with preinstalled runner tools
+      - name: Clone source and build admin APK
         shell: bash
         env:
           INPUT_SITE_URL: ${{ github.event.inputs.site_url }}
@@ -37,34 +37,28 @@ jobs:
             echo "The site URL must use HTTPS." >&2
             exit 1
           fi
-          echo "Building Sanayeeweekly Android app for: $SITE_URL"
+          echo "Building Sanayeeweekly WordPress Admin App for: $SITE_URL"
 
-          # GitHub-hosted Ubuntu already includes Java 17 and Android SDK.
           export JAVA_HOME="$JAVA_HOME_17_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
           export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
 
-          echo "Java:"
           java -version
           echo "Android SDK: $ANDROID_HOME"
-          echo "SDK packages:"
           ls "$ANDROID_HOME/platforms"
           ls "$ANDROID_HOME/build-tools"
 
-          # Locate sdkmanager without depending on setup-android action.
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager 2>/dev/null | head -n 1 || true)"
           if [[ -n "$SDKMANAGER" ]]; then
             yes | "$SDKMANAGER" --licenses >/dev/null || true
             "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
           fi
 
-          # Get the public repository directly; no checkout action is required.
           SRC_DIR="$RUNNER_TEMP/sanayeeweekly-source"
           rm -rf "$SRC_DIR"
           git clone --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" "$SRC_DIR"
 
-          # Download the compatible Gradle distribution directly.
           GRADLE_VERSION="8.14.8"
           GRADLE_HOME="$RUNNER_TEMP/gradle-$GRADLE_VERSION"
           if [[ ! -x "$GRADLE_HOME/bin/gradle" ]]; then
@@ -79,15 +73,13 @@ jobs:
 
           APK="$SRC_DIR/android-app/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          echo "APK built successfully:"
           ls -lh "$APK"
           sha256sum "$APK"
 
-          # Publish APK as a normal repository download to avoid release creation restrictions.
-          TAGGED_ASSET="Sanayeeweekly-Android-v1.0.0-build-$GITHUB_RUN_NUMBER.apk"
+          ASSET="Sanayeeweekly-Admin-Android-v1.1.0-build-$GITHUB_RUN_NUMBER.apk"
           APK_B64="$(base64 -w 0 "$APK")"
           PAYLOAD="$(jq -n \
-            --arg message "Publish Sanayeeweekly Android APK build $GITHUB_RUN_NUMBER" \
+            --arg message "Publish Sanayeeweekly Admin Android APK build $GITHUB_RUN_NUMBER" \
             --arg content "$APK_B64" \
             --arg branch "main" \
             '{message:$message, content:$content, branch:$branch}')"
@@ -99,9 +91,9 @@ jobs:
             -H "X-GitHub-Api-Version: 2022-11-28" \
             -H "Content-Type: application/json" \
             --data "$PAYLOAD" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/downloads/$TAGGED_ASSET")"
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/downloads/$ASSET")"
 
           DOWNLOAD_URL="$(printf '%s' "$RESPONSE" | jq -r '.content.download_url')"
           test -n "$DOWNLOAD_URL" && test "$DOWNLOAD_URL" != "null"
           echo "APK_DOWNLOAD_URL=$DOWNLOAD_URL" >> "$GITHUB_OUTPUT"
-          echo "Direct APK download: $DOWNLOAD_URL"
+          echo "Direct admin APK download: $DOWNLOAD_URL"
