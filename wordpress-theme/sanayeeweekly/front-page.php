@@ -23,7 +23,7 @@ $featured_id = 0;
  </aside>
 </section>
 <?php else : ?>
-<section class="welcome-panel"><span class="welcome-eyebrow">SANAYEEWEEKLY</span><h1><?php echo esc_html(sanayeeweekly_t('د خبرونو او باوري معلوماتو خپلواکه سرچینه')); ?></h1><p><?php echo esc_html(sanayeeweekly_t('تر اوسه خبر نه دی خپور شوی.')); ?></p></section>
+<section class="welcome-panel"><span class="welcome-eyebrow">سنایي اونیز</span><h1><?php echo esc_html(sanayeeweekly_t('د خبرونو او باوري معلوماتو خپلواکه سرچینه')); ?></h1><p><?php echo esc_html(sanayeeweekly_t('تر اوسه خبر نه دی خپور شوی.')); ?></p></section>
 <?php endif; ?>
 <nav class="quick-categories" aria-label="<?php echo esc_attr(sanayeeweekly_t('چټک کټګورۍ')); ?>">
 <?php foreach (array('afghanistan','region','world','politics','economy','weekly') as $slug) : $name = sanayeeweekly_category_name($slug); if ($name) : ?>
@@ -41,7 +41,7 @@ sanayeeweekly_home_section('سیاست','politics',4);
 sanayeeweekly_home_section('سوداګرۍ او اقتصاد','economy',4);
 sanayeeweekly_home_section('تبصرې او تحلیلونه','analysis',4);
 sanayeeweekly_home_section('راپورونه','reports',4);
-sanayeeweekly_home_section('اوونیزه','weekly',4);
+sanayeeweekly_home_section('سنایي اونیز','weekly',4);
 sanayeeweekly_home_section('ویډیوګانې','video',4);
 ?>
 </main>
