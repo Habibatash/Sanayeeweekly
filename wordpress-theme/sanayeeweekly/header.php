@@ -12,7 +12,7 @@
 <div class="topbar">
   <div class="wrap topbar-inner">
     <div class="topbar-languages"><?php sanayeeweekly_language_switcher(); ?></div>
-    <span class="today-date"><?php echo esc_html(sanayeeweekly_hijri_date()); ?></span>
+    <span class="today-date"><?php echo sanayeeweekly_hijri_date(); ?></span>
     <div class="topbar-actions">
       <button class="theme-toggle" type="button" aria-label="<?php echo esc_attr(sanayeeweekly_t('د ورځې او شپې بڼه')); ?>" aria-pressed="false"><span aria-hidden="true">◐</span></button>
     </div>
@@ -21,11 +21,11 @@
 <header class="site-header">
   <div class="brand">
     <div class="wrap brand-lockup">
-      <a class="sanayeeweekly-logo" href="<?php echo esc_url(home_url('/')); ?>" aria-label="Sanayeeweekly">
-        <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/sanayeeweekly-logo.jpg'); ?>" alt="Sanayeeweekly" width="110" height="110">
+      <a class="sanayeeweekly-logo" href="<?php echo esc_url(home_url('/')); ?>" aria-label="سنایي اونیز">
+        <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/sanayeeweekly-logo.jpg'); ?>" alt="سنایي اونیز" width="110" height="110">
       </a>
       <div class="brand-copy">
-        <a class="site-name" href="<?php echo esc_url(home_url('/')); ?>">Sanayeeweekly</a>
+        <a class="site-name" href="<?php echo esc_url(home_url('/')); ?>">سنایي اونیز</a>
         <p><?php echo esc_html(sanayeeweekly_t('د خبرونو او باوري معلوماتو خپلواکه سرچینه')); ?></p>
       </div>
     </div>
