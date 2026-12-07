@@ -101,6 +101,21 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // The language menu also has a safe fallback when Polylang is unavailable on shared hosting.
+  document.querySelectorAll('[data-language-dropdown]').forEach(function (dropdown) {
+    dropdown.querySelectorAll('[data-language-choice]').forEach(function (choice) {
+      choice.addEventListener('click', function () {
+        var lang = choice.getAttribute('data-language-choice');
+        if (['ps', 'fa', 'en', 'ar'].indexOf(lang) === -1) return;
+        try { localStorage.setItem('sanayeeweekly-language', lang); } catch (error) {}
+        var secure = window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = 'sanayeeweekly_lang=' + encodeURIComponent(lang) +
+          '; path=/; max-age=31536000; SameSite=Lax' + secure;
+        window.location.reload();
+      });
+    });
+  });
+
   // The calendar preference is separate from the language and is shared by every page.
   document.querySelectorAll('[data-calendar-dropdown]').forEach(function (dropdown) {
     dropdown.querySelectorAll('[data-calendar-choice]').forEach(function (choice) {
