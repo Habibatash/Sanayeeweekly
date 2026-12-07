@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: Sanayeeweekly Admin App
- * Description: د Sanayeeweekly د WordPress لپاره ځانګړی مدیریتي مرکز؛ خبرونه، انځورونه، ویډیو، غږ، PDF او نور فایلونه اداره کوي.
- * Version: 1.1.0
- * Author: Sanayeeweekly
+ * Plugin Name: سنایي اونیز Admin App
+ * Description: د سنایي اونیز د WordPress لپاره ځانګړی مدیریتي مرکز؛ خبرونه، انځورونه، ویډیو، غږ، PDF او نور فایلونه اداره کوي.
+ * Version: 1.1.1
+ * Author: سنایي اونیز
  * Requires at least: 6.0
  * Requires PHP: 7.4
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) { exit; }
 require_once __DIR__ . '/admin-v2.php';
 
 function swadminapp_menu() {
-    add_menu_page('Sanayeeweekly Admin App', 'د مدیر اپ', 'edit_posts', 'sanayeeweekly-admin-app', 'swadminapp_page', 'dashicons-smartphone', 3);
+    add_menu_page('سنایي اونیز Admin App', 'د مدیر اپ', 'edit_posts', 'sanayeeweekly-admin-app', 'swadminapp_page', 'dashicons-smartphone', 3);
 }
 add_action('admin_menu', 'swadminapp_menu');
 add_action('admin_post_swadminapp_publish', 'swadminapp_handle_publish');
@@ -43,7 +43,7 @@ function swadminapp_page() {
     );
     $titles = array('dashboard'=>'د مدیر کورپاڼه','publish'=>'نوی خبر او فایلونه پورته کول','posts'=>'د خبرونو مدیریت','media'=>'د رسنیو او فایلونو کتابتون','pages'=>'د پاڼو مدیریت','categories'=>'د کټګوریو مدیریت','menus'=>'د وېب‌پاڼې مېنو','users'=>'د کارنانو مدیریت');
     echo '<div class="wrap swadminapp" dir="rtl"><style>' . swadminapp_css() . '</style>';
-    echo '<header class="swadminapp-head"><div><span>SANAYEEWEEKLY · ADMIN</span><h1>د Sanayeeweekly مدیریتي مرکز</h1><p>خبرونه، رسنۍ، اوونیز PDF او د وېب‌پاڼې نورې برخې له یوه ځایه اداره کړئ.</p></div><div class="swadminapp-profile"><b>' . esc_html($user->display_name ?: $user->user_login) . '</b><small>' . esc_html(implode('، ', $user->roles)) . '</small><a href="' . esc_url(wp_logout_url(wp_login_url())) . '">وتل</a></div></header>';
+    echo '<header class="swadminapp-head"><div><span>SANAYEEWEEKLY · ADMIN</span><h1>د سنایي اونیز مدیریتي مرکز</h1><p>خبرونه، رسنۍ، اوونیز PDF او د وېب‌پاڼې نورې برخې له یوه ځایه اداره کړئ.</p></div><div class="swadminapp-profile"><b>' . esc_html($user->display_name ?: $user->user_login) . '</b><small>' . esc_html(implode('، ', $user->roles)) . '</small><a href="' . esc_url(wp_logout_url(wp_login_url())) . '">وتل</a></div></header>';
     if ($notice) {
         $messages = array('published'=>'خبر په بریالیتوب خپور شو.','draft'=>'مسوده خوندي شوه.','pending'=>'خبر د مدیر تایید ته ولېږل شو.','uploaded'=>'فایلونه رسنیو ته پورته شول.','failed'=>'عملیات بشپړ نه شول؛ معلومات او د فایل اندازه وګورئ.','upload_warning'=>'خبر خوندي شو، خو ځینې فایلونه پورته نه شول.');
         $class = in_array($notice,array('published','draft','pending','uploaded'),true) ? 'ok' : 'warn';
