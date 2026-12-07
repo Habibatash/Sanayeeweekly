@@ -50,6 +50,11 @@ jobs:
           cd "$SOURCE_DIR"
           php -l wordpress-plugin/sanayeeweekly-admin-app/sanayeeweekly-admin-app.php
           php -l wordpress-plugin/sanayeeweekly-admin-app/admin-v2.php
+          php -l wordpress-plugin/sanayeeweekly-admin-app/native-api.php
+          if grep -R -n -E 'android\.webkit\.WebView|new WebView|WebViewClient' android-app/app/src/main; then
+            echo "WebView code is not allowed in the native Android app."
+            exit 1
+          fi
           find wordpress-theme/sanayeeweekly -name '*.php' -print0 | xargs -0 -n1 php -l
           mkdir -p "$RUNNER_TEMP/release"
           (cd wordpress-plugin && zip -qr "$RUNNER_TEMP/release/Sanayeeweekly-WordPress-Admin-App-Plugin-v2.0.0.zip" sanayeeweekly-admin-app)
