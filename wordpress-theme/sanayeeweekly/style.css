@@ -3,7 +3,7 @@ Theme Name: Sanayeeweekly
 Theme URI: https://sanayeeweekly.wuaze.com/
 Author: Sanayeeweekly
 Description: د Sanayeeweekly لپاره مسلکي څوژبی RTL خبري قالب؛ د اوونیزې PDF اپلوډ او PWA ملاتړ.
-Version: 2.9.0
+Version: 3.0.0
 Requires at least: 6.0
 Tested up to: 7.1.5
 Requires PHP: 7.4
@@ -194,4 +194,54 @@ footer.site{margin-top:45px;background:#073954;color:#eef6f1;padding:34px 0 18px
  .today-calendar-label{display:none}
  .today-calendar-value{font-size:9px}
  .calendar-options{min-width:135px}
+}
+
+
+/* Sanayeeweekly 3.0 — tidy mobile header, readable language selector and photo-led news layout. */
+.thumb-placeholder{background:linear-gradient(135deg,#edf6f8,#d7e9ed);color:#0b5d78}
+.thumb-placeholder img{width:106px!important;height:106px!important;max-width:34%!important;max-height:65%!important;object-fit:contain!important;border-radius:50%;box-shadow:0 6px 24px rgba(5,55,78,.12)}
+.hero-image .thumb-placeholder{min-height:210px}
+.latest-item{align-items:center;gap:11px;min-height:78px}
+.latest-thumb{display:block;flex:0 0 88px;width:88px;height:62px;overflow:hidden;border-radius:8px;background:#edf5f7}
+.latest-thumb img,.latest-thumb .thumb-placeholder{width:100%!important;height:100%!important;min-height:0!important;aspect-ratio:auto!important;object-fit:cover!important}
+.latest-thumb .thumb-placeholder img{max-width:65%!important;max-height:65%!important;object-fit:contain!important}
+.latest-copy{min-width:0;display:block}
+.topbar-selectors{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+.language-choice{display:flex;width:100%;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:#18394b;text-align:right;font:600 13px "Noto Sans Arabic",Tahoma,sans-serif;cursor:pointer}
+.language-choice:hover,.language-choice[aria-pressed="true"]{background:#e4f3f8;color:#075985}
+.language-options button .language-name{flex:1}
+.ps-kalima-flag{width:40px;height:27px;font-size:5.5px;letter-spacing:0}
+.language-trigger>.ps-kalima-flag{width:37px;height:25px;font-size:5px}
+.language-options .ps-kalima-flag{width:42px;height:28px;font-size:5.6px}
+.calendar-trigger .language-current{max-width:74px;overflow:hidden;text-overflow:ellipsis}
+.today-date{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.today-calendar-label{font-size:11px;font-weight:800;color:#bfe8f0}
+.today-calendar-value{font-size:12px}
+[data-theme="dark"] .language-choice{color:#e9f4f8}
+[data-theme="dark"] .language-choice:hover,[data-theme="dark"] .language-choice[aria-pressed="true"]{background:#244e61;color:#fff}
+[data-theme="dark"] .language-options button{color:#e9f4f8}
+@media(max-width:900px){
+ .topbar-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"selectors actions" "date date";gap:4px 7px;min-height:0;padding:7px 0}
+ .topbar-languages{grid-area:selectors;justify-self:start;min-width:0}
+ .topbar-actions{grid-area:actions;justify-self:end}
+ .today-date{grid-area:date;justify-self:start;max-width:100%;white-space:normal;margin-top:2px;font-size:10px}
+ .topbar-selectors{gap:5px;flex-wrap:nowrap}
+ .language-trigger,.calendar-trigger{min-height:30px;padding:3px 7px;gap:5px;font-size:11px}
+ .language-trigger>.ps-kalima-flag{width:34px;height:23px;font-size:4.8px}
+ .calendar-trigger .language-current{max-width:66px}
+ .theme-toggle{width:30px;height:30px}
+ .today-calendar-label{font-size:9px}
+ .today-calendar-value{font-size:10px}
+ .language-options,.calendar-options{min-width:150px}
+ .latest-thumb{flex-basis:78px;width:78px;height:58px}
+}
+@media(max-width:420px){
+ .topbar-inner{grid-template-columns:minmax(0,1fr) auto;gap:4px}
+ .topbar-selectors{gap:4px}
+ .language-trigger,.calendar-trigger{padding-inline:5px;font-size:10px}
+ .language-current{max-width:45px;overflow:hidden;text-overflow:ellipsis}
+ .calendar-trigger .language-current{max-width:55px}
+ .today-calendar-label{display:none}
+ .today-calendar-value{font-size:9px}
+ .latest-thumb{flex-basis:70px;width:70px;height:52px}
 }
