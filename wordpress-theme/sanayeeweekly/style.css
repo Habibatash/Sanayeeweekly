@@ -3,7 +3,7 @@ Theme Name: Sanayeeweekly
 Theme URI: https://sanayeeweekly.wuaze.com/
 Author: Sanayeeweekly
 Description: د Sanayeeweekly لپاره مسلکي څوژبی RTL خبري قالب؛ د اوونیزې PDF اپلوډ او PWA ملاتړ.
-Version: 3.0.0
+Version: 3.1.0
 Requires at least: 6.0
 Tested up to: 7.1.5
 Requires PHP: 7.4
@@ -245,3 +245,13 @@ footer.site{margin-top:45px;background:#073954;color:#eef6f1;padding:34px 0 18px
  .today-calendar-value{font-size:9px}
  .latest-thumb{flex-basis:70px;width:70px;height:52px}
 }
+
+
+/* Inline GTranslate widget sizing; keep it in the original header selector position. */
+.sanayeeweekly-gtranslate{display:inline-flex;align-items:center;gap:7px;max-width:100%;direction:rtl}
+.sanayeeweekly-gtranslate .gtranslate_wrapper{display:inline-flex;align-items:center;max-width:100%}
+.sanayeeweekly-gtranslate .gt_switcher_wrapper{position:relative!important;inset:auto!important;display:inline-flex!important}
+.sanayeeweekly-gtranslate .gt_float_switcher{z-index:100!important;box-shadow:0 2px 8px rgba(5,35,55,.1)!important;border:1px solid #d7e5ea!important;border-radius:10px!important;overflow:hidden}
+.sanayeeweekly-gtranslate .gt-selected .gt-current-lang{padding:5px 9px!important}
+.sanayeeweekly-gtranslate .gt_options{max-height:65vh!important;overflow-y:auto!important;z-index:10020!important}
+@media(max-width:900px){.sanayeeweekly-gtranslate{gap:4px}.sanayeeweekly-gtranslate .gt_float_switcher{max-width:170px}.sanayeeweekly-gtranslate .gt-selected .gt-current-lang{padding:4px 6px!important;font-size:11px}}
