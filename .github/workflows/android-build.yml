@@ -82,3 +82,5 @@ jobs:
           path: release/Sanayeeweekly-Android-v1.0.0.apk
           if-no-files-found: error
           retention-days: 90
+
+# Isolated Android-only workflow trigger after disabling duplicate automatic build.
