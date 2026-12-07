@@ -9,7 +9,7 @@ get_header();
     <div class="meta"><?php echo sanayeeweekly_post_category(); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
     <h1><?php the_title(); ?></h1>
     <div class="article-meta">
-      <span><?php echo esc_html(sanayeeweekly_t('لیکوال: ')); ?><?php echo esc_html(get_the_author()); ?></span>
+      <span><?php echo esc_html(sanayeeweekly_t('لیکوال: ')); ?><?php echo esc_html(sanayeeweekly_author_name(get_the_ID())); ?></span>
       <span><?php echo esc_html(sanayeeweekly_post_date($post_id)); ?></span>
       <span><?php echo esc_html(sanayeeweekly_t('کتنې: ')); ?><?php echo esc_html(number_format_i18n((int) get_post_meta($post_id, '_sanayeeweekly_views', true))); ?></span>
     </div>
