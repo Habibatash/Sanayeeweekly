@@ -64,6 +64,7 @@ public class MainActivity extends Activity {
     private EditText loginUser;
     private EditText loginPassword;
     private EditText titleInput;
+    private EditText authorInput;
     private EditText contentInput;
     private Spinner categorySpinner;
     private Spinner statusSpinner;
@@ -486,6 +487,10 @@ public class MainActivity extends Activity {
         body.addView(text(id>0?"خبر سمول":"نوی خبر",21,INK,true));addGap(body,10);
         LinearLayout form=card();body.addView(form);
         titleInput=edit("د خبر سرلیک",false,false);form.addView(text("سرلیک",12,MUTED,true));form.addView(titleInput,new LinearLayout.LayoutParams(-1,dp(48)));
+        addGap(form,8);
+        form.addView(text("د لیکوال نوم (اختیاري)",12,MUTED,true));
+        authorInput=edit("د لیکوال نوم ولیکئ",false,false);
+        form.addView(authorInput,new LinearLayout.LayoutParams(-1,dp(48)));
         addGap(form,9);
         contentInput=edit("د خبر بشپړ متن ولیکئ...",true,false);form.addView(text("د خبر متن",12,MUTED,true));form.addView(contentInput,new LinearLayout.LayoutParams(-1,dp(170)));
         addGap(form,9);
@@ -518,7 +523,7 @@ public class MainActivity extends Activity {
                     for(int i=0;i<cats.length();i++){JSONObject item=cats.optJSONObject(i);names[i]=item.optString("name");if(existing!=null&&existing.optJSONArray("categories")!=null&&existing.optJSONArray("categories").length()>0&&item.optInt("id")==existing.optJSONArray("categories").optJSONObject(0).optInt("id"))selected=i;}
                     ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,names);
                     categorySpinner.setAdapter(adapter);if(names.length>0)categorySpinner.setSelection(selected);
-                    if(existing!=null){titleInput.setText(existing.optString("title"));contentInput.setText(existing.optString("content"));importantCheck.setChecked(existing.optBoolean("important"));breakingCheck.setChecked(existing.optBoolean("breaking"));String st=existing.optString("status");statusSpinner.setSelection("publish".equals(st)?0:("pending".equals(st)?2:1));}
+                    if(existing!=null){titleInput.setText(existing.optString("title"));authorInput.setText(existing.optString("author_name"));contentInput.setText(existing.optString("content"));importantCheck.setChecked(existing.optBoolean("important"));breakingCheck.setChecked(existing.optBoolean("breaking"));String st=existing.optString("status");statusSpinner.setSelection("publish".equals(st)?0:("pending".equals(st)?2:1));}
                 });
             } catch(Exception e){runOnUiThread(() -> showError("معلومات نه شول لوستلای",friendlyError(e)));}
         });
@@ -587,6 +592,7 @@ public class MainActivity extends Activity {
         JSONObject body=new JSONObject();
         try{
             body.put("title",title);
+            body.put("author_name",authorInput.getText().toString().trim());
             String content=contentInput.getText().toString();
             if(!pendingFileUrl.isEmpty() && !"image".equals(pendingFileType)){
                 content += "\n\n<p><a href=\"" + pendingFileUrl + "\">" + pendingFileName + " — فایل پرانیزئ / ښکته کړئ</a></p>";
