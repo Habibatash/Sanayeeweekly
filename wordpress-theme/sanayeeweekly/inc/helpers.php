@@ -221,6 +221,8 @@ function sanayeeweekly_video_html($url) {
     return $safe ? '<p><a href="' . $safe . '">' . esc_html(sanayeeweekly_t('ویډیو وګورئ')) . '</a></p>' : '';
 }
 function sanayeeweekly_author_name($post_id) {
+    $custom = trim((string) get_post_meta((int) $post_id, '_sanayeeweekly_author_name', true));
+    if ($custom !== '') return $custom;
     $name = get_the_author_meta('display_name', (int) get_post_field('post_author', $post_id));
     return $name ? $name : '';
 }
